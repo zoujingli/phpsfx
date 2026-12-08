@@ -494,10 +494,28 @@ DOWNLOAD_ARGS=(
   "-G"
   "swoole:${SWOOLE_SRC_REF}:https://github.com/swoole/swoole-src.git"
 )
+if [[ "${PLATFORM}" == windows-x64 ]]; then
+  case "${PHP_FULL_VERSION}" in
+    8.4.27) php_zip_sha=9d391e09d620dcbb9ef57bb91a3741d4888209cef8456403b82c62deb2e2481a ;;
+    8.5.12) php_zip_sha=73daa6bb7af0c13aea888876fc44c6222afecc37d3e566d2302b33cf62b542b9 ;;
+    *) php_zip_sha= ;;
+  esac
+  if [[ -n "${php_zip_sha}" ]]; then
+    php_zip="php-${PHP_FULL_VERSION}-src.zip"
+    DOWNLOAD_ARGS+=(-U "php-src:https://downloads.php.net/~windows/releases/archives/${php_zip}")
+  fi
+fi
 if [[ "${PREFER_PREBUILT}" == 1 ]]; then
   DOWNLOAD_ARGS+=(--prefer-pre-built)
 fi
 ./bin/spc download "${DOWNLOAD_ARGS[@]}"
+if [[ "${PLATFORM}" == windows-x64 && -n "${php_zip_sha:-}" ]]; then
+  [[ "$(sha256_file "${DOWNLOAD_PATH:-${SPC_DIR}/downloads}/${php_zip}")" == "${php_zip_sha}" ]] || {
+    echo "PHP source ZIP checksum mismatch: ${php_zip}" >&2
+    exit 1
+  }
+  ./bin/spc extract --source-only php-src
+fi
 SWOOLE_CHECKOUT="${DOWNLOAD_PATH:-${SPC_DIR}/downloads}/swoole"
 SWOOLE_COMMIT=$(git -C "${SWOOLE_CHECKOUT}" rev-parse HEAD)
 if [[ "${SWOOLE_SRC_REF}" == v6.3.1 && "${SWOOLE_COMMIT}" != 16a1cec6f3f76f36af59e3d7c2bb0b2631a42a5c ]]; then
