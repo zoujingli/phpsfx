@@ -62,7 +62,7 @@ foreach ($iterator as $file) {
     if (!$file->isFile()) {
         continue;
     }
-    $relative = substr($file->getPathname(), strlen($source) + 1);
+    $relative = str_replace(DIRECTORY_SEPARATOR, '/', substr($file->getPathname(), strlen($source) + 1));
     if ($relative === '' || str_starts_with($relative, 'runtime/') || str_starts_with($relative, '.git/')) {
         continue;
     }
@@ -77,7 +77,8 @@ defined('SWOOLE_HOOK_FLAGS') || define('SWOOLE_HOOK_FLAGS', SWOOLE_HOOK_ALL);
 Phar::mapPhar('micro-hyperf.phar');
 require 'phar://micro-hyperf.phar/vendor/autoload.php';
 
-\Hyperf\Di\ClassLoader::init();
+// The fixture registers /health in config/routes.php without annotation scanning.
+\Hyperf\Di\ClassLoader::init(handler: PHP_OS_FAMILY === 'Windows' ? new \Hyperf\Di\ScanHandler\NullScanHandler() : null);
 $container = require BASE_PATH . '/config/container.php';
 $pending = array_keys(require 'phar://micro-hyperf.phar/vendor/composer/autoload_classmap.php');
 for ($round = 0; $round < 20 && $pending !== []; ++$round) {
@@ -102,7 +103,7 @@ $phar->stopBuffering();
 PHP
 
 php -d phar.readonly=0 "${TMP_DIR}/make-phar.php" "${FIXTURE_DIR}" "${PHAR_PATH}"
-bash "${ROOT_DIR}/scripts/pack-micro-phar.sh" "${MICRO_SFX}" "${PHAR_PATH}" "${APP_PATH}"
+bash "${ROOT_DIR}/scripts/pack-micro-phar.sh" "${MICRO_SFX}" "${PHAR_PATH}" "${APP_PATH}" --ini swoole.use_shortname=Off
 
 ODBC_DSN=${PHPSFX_ODBC_SMOKE_DSN:-}
 if [[ -z "${ODBC_DSN}" && -n "${PHPSFX_ODBC_SMOKE_DRIVER:-}" ]]; then
@@ -110,6 +111,9 @@ if [[ -z "${ODBC_DSN}" && -n "${PHPSFX_ODBC_SMOKE_DRIVER:-}" ]]; then
   ODBC_DSN="odbc:Driver=${PHPSFX_ODBC_SMOKE_DRIVER};Database=${ODBC_DB_FILE}"
 fi
 
+if [[ "${PHPSFX_PLATFORM:-}" == windows-* ]]; then
+  BASE_PATH=$(cygpath -m "${BASE_PATH}")
+fi
 PHPSFX_HYPERF_BASE_PATH="${BASE_PATH}" \
 PHPSFX_HYPERF_SMOKE_PORT="${PORT}" \
 PHPSFX_ODBC_SMOKE_DSN="${ODBC_DSN}" \

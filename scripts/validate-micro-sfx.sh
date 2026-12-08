@@ -19,6 +19,18 @@ trap 'rm -rf "${TMP_DIR}"' EXIT
 PROBE="${TMP_DIR}/probe.php"
 PLATFORM=${PHPSFX_PLATFORM:-}
 if [[ "${PLATFORM}" == windows-* ]]; then
+  python3 - "${MICRO_SFX}" <<'PY'
+import struct
+import sys
+
+with open(sys.argv[1], "rb") as binary:
+    if binary.read(2) != b"MZ":
+        raise SystemExit("Expected a Windows executable")
+    binary.seek(0x3c)
+    binary.seek(struct.unpack("<I", binary.read(4))[0])
+    if binary.read(6) != b"PE\0\0\x64\x86":
+        raise SystemExit("Expected a native AMD64 PE image")
+PY
   PROBE_APP="${TMP_DIR}/probe.exe"
 else
   PROBE_APP="${TMP_DIR}/probe"
@@ -96,9 +108,25 @@ if ($pdoDrivers !== $expectedPdoDrivers) {
     );
 }
 
+if (getenv('PHPSFX_PLATFORM') === 'windows-x64') {
+    if (PHP_OS_FAMILY !== 'Windows' || PHP_INT_SIZE !== 8 || !class_exists(Swoole\Coroutine\Http\Server::class, false)) {
+        $errors[] = 'Expected native 64-bit Windows with a coroutine HTTP server';
+    }
+}
 ob_start();
-phpinfo(INFO_MODULES);
+if (extension_loaded('swoole')) {
+    (new ReflectionExtension('swoole'))->info();
+}
 $moduleInfo = (string) ob_get_clean();
+if (getenv('PHPSFX_PLATFORM') === 'windows-x64') {
+    if (!preg_match('/^curl-native\s*=>\s*enabled\s*$/m', $moduleInfo)) {
+        $errors[] = 'Windows Swoole native cURL hook is missing';
+    }
+    $mysqlHook = preg_match('/^mysqlnd\s*=>\s*enabled\s*$/m', $moduleInfo) === 1;
+    if ($mysqlHook !== in_array('mysql', $expectedPdoDrivers, true)) {
+        $errors[] = 'Windows Swoole mysqlnd hook does not match the selected PDO driver';
+    }
+}
 $odbcHook = defined('SWOOLE_HOOK_PDO_ODBC') ? constant('SWOOLE_HOOK_PDO_ODBC') : 0;
 $allHooks = defined('SWOOLE_HOOK_ALL') ? constant('SWOOLE_HOOK_ALL') : 0;
 $odbc = [
@@ -158,14 +186,24 @@ PHP
 
 cat "${MICRO_SFX}" "${PROBE}" > "${PROBE_APP}"
 chmod +x "${PROBE_APP}"
-PHPSFX_EXPECTED_PHP_PREFIX=${PHPSFX_EXPECTED_PHP_PREFIX:-8.5.} \
-PHPSFX_EXPECTED_PHP_VERSION=${PHPSFX_EXPECTED_PHP_VERSION:-} \
-PHPSFX_EXPECTED_SWOOLE_VERSION=${PHPSFX_EXPECTED_SWOOLE_VERSION:-} \
-PHPSFX_REQUIRED_EXTENSIONS=${PHPSFX_REQUIRED_EXTENSIONS:-swoole,redis,phar} \
-PHPSFX_FORBIDDEN_EXTENSIONS=${PHPSFX_FORBIDDEN_EXTENSIONS:-} \
-PHPSFX_REQUIRED_PDO_DRIVERS=${PHPSFX_REQUIRED_PDO_DRIVERS:-} \
-PHPSFX_EXPECT_SWOOLE_ODBC=${PHPSFX_EXPECT_SWOOLE_ODBC:-0} \
-  "${PROBE_APP}"
+probe_path=${PATH}
+if [[ "${PLATFORM}" == windows-* ]]; then
+  # setup-php's DLL directory must not satisfy this single-file runtime.
+  probe_path=$(cygpath -u -S)
+fi
+(
+  cd "${TMP_DIR}"
+  PATH="${probe_path}" \
+  PHPSFX_PLATFORM="${PLATFORM}" \
+  PHPSFX_EXPECTED_PHP_PREFIX=${PHPSFX_EXPECTED_PHP_PREFIX:-8.5.} \
+  PHPSFX_EXPECTED_PHP_VERSION=${PHPSFX_EXPECTED_PHP_VERSION:-} \
+  PHPSFX_EXPECTED_SWOOLE_VERSION=${PHPSFX_EXPECTED_SWOOLE_VERSION:-} \
+  PHPSFX_REQUIRED_EXTENSIONS=${PHPSFX_REQUIRED_EXTENSIONS:-swoole,redis,phar} \
+  PHPSFX_FORBIDDEN_EXTENSIONS=${PHPSFX_FORBIDDEN_EXTENSIONS:-} \
+  PHPSFX_REQUIRED_PDO_DRIVERS=${PHPSFX_REQUIRED_PDO_DRIVERS:-} \
+  PHPSFX_EXPECT_SWOOLE_ODBC=${PHPSFX_EXPECT_SWOOLE_ODBC:-0} \
+    "${PROBE_APP}"
+)
 
 PLATFORM=${PHPSFX_PLATFORM:-}
 EXPECT_ODBC=${PHPSFX_EXPECT_SWOOLE_ODBC:-0}

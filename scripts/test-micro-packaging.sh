@@ -61,6 +61,7 @@ PHP
 cat "${MICRO_SFX}" "${TMP_DIR}/plain.php" > "${TMP_DIR}/plain${EXECUTABLE_SUFFIX}"
 chmod +x "${TMP_DIR}/plain${EXECUTABLE_SUFFIX}"
 plain_output=$("${TMP_DIR}/plain${EXECUTABLE_SUFFIX}")
+plain_output=${plain_output%$'\r'}
 echo "${plain_output}"
 case "${plain_output}" in
   plain:*:cli:micro) ;;
@@ -71,6 +72,7 @@ php -d phar.readonly=0 "${TMP_DIR}/make-ini-phar.php" "${TMP_DIR}/ini.phar"
 ini_output_path="${TMP_DIR}/ini-app${EXECUTABLE_SUFFIX}"
 bash "${ROOT_DIR}/scripts/pack-micro-phar.sh" "${MICRO_SFX}" "${TMP_DIR}/ini.phar" "${ini_output_path}" --ini memory_limit=512M
 ini_output=$("${ini_output_path}")
+ini_output=${ini_output%$'\r'}
 echo "${ini_output}"
 [[ "${ini_output}" == 'ini:512M' ]] || { echo "INI injection failed: ${ini_output}" >&2; exit 1; }
 
@@ -81,6 +83,7 @@ for compression in "${compressions[@]}"; do
   php -d phar.readonly=0 "${TMP_DIR}/make-phar.php" "${phar_path}" "${compression}"
   bash "${ROOT_DIR}/scripts/pack-micro-phar.sh" "${MICRO_SFX}" "${phar_path}" "${output_path}"
   phar_output=$("${output_path}")
+  phar_output=${phar_output%$'\r'}
   echo "${phar_output}"
   case "${phar_output}" in
     phar:*:cli:micro-resource-ok:self) ;;
