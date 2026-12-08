@@ -17,3 +17,15 @@
 @@ -347,2 +346,1 @@
 -	CHECK_LIB("libzstd.lib", "swoole", null);
  	CHECK_LIB("brotlienc.lib", "swoole", null);
+--- a/thirdparty/php/streams/plain_wrapper.c
++++ b/thirdparty/php/streams/plain_wrapper.c
+@@ -1221,4 +1221,9 @@
+ #ifdef PHP_WIN32
+     if (flags & PHP_STREAM_URL_STAT_LINK) {
++#ifndef ZTS
++        /* swoole_win32.h maps lstat to CRT stat, which takes a different buffer. */
++        return php_win32_ioutil_lstat(url, &ssb->sb);
++#else
+         return VCWD_LSTAT(url, &ssb->sb);
++#endif
+     }
