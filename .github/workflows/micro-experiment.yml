@@ -252,10 +252,17 @@ jobs:
             printf '%s\n' 'PHPSFX_WINDOWS_TAR=C:\Windows\System32\tar.exe'
           } >> "$GITHUB_ENV"
 
-      - name: Prefer native Windows archive tools
+      - name: Prepare native Windows build tools
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
+          $archive = Join-Path $env:RUNNER_TEMP 'nasm-2.16.03-win64.zip'
+          Invoke-WebRequest 'https://www.nasm.us/pub/nasm/releasebuilds/2.16.03/win64/nasm-2.16.03-win64.zip' -OutFile $archive
+          if ((Get-FileHash $archive -Algorithm SHA512).Hash -ne '22869ceb70ea0e6597fe06abe205b5d5dd66b41fe54dda73d338c488ba6ef13a39158f25b357616bf578752bb112869ef26ad897eb29352e85cf1ecc61a7c07a') {
+            throw 'Windows NASM archive checksum mismatch'
+          }
+          Expand-Archive $archive -DestinationPath $env:RUNNER_TEMP
+          (Join-Path $env:RUNNER_TEMP 'nasm-2.16.03') >> $env:GITHUB_PATH
           "Path=C:\Windows\System32;$env:Path" >> $env:GITHUB_ENV
 
       - name: Setup PHP
@@ -282,6 +289,7 @@ jobs:
           if [[ "${RUNNER_OS}" == Windows ]]; then
             export PATH="/c/Strawberry/perl/bin:${PATH}"
             perl -e 'die "OpenSSL needs native Windows Perl\n" unless $^O eq "MSWin32"'
+            nasm -v
           fi
           mkdir -p logs
           bash scripts/build-micro-sfx.sh "${PHPSFX_PLATFORM}" 2>&1 | tee "logs/build-${PHPSFX_PHP_VERSION}-${PHPSFX_PLATFORM}-${PHPSFX_DB_VARIANT}.log"
