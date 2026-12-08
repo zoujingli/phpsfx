@@ -279,6 +279,10 @@ jobs:
         shell: bash
         run: |
           set -o pipefail
+          if [[ "${RUNNER_OS}" == Windows ]]; then
+            export PATH="/c/Strawberry/perl/bin:${PATH}"
+            perl -e 'die "OpenSSL needs native Windows Perl\n" unless $^O eq "MSWin32"'
+          fi
           mkdir -p logs
           bash scripts/build-micro-sfx.sh "${PHPSFX_PLATFORM}" 2>&1 | tee "logs/build-${PHPSFX_PHP_VERSION}-${PHPSFX_PLATFORM}-${PHPSFX_DB_VARIANT}.log"
 
