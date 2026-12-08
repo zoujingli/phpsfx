@@ -226,6 +226,9 @@ stage_windows_libpq() {
 patch_windows_spc_paths() {
   [[ "${PLATFORM}" == windows-* ]] || return 0
   local filesystem_path="${SPC_DIR}/src/SPC/store/FileSystem.php"
+  PHPSFX_WINDOWS_XZ_HELPER=$(cygpath -aw "${ROOT_DIR}/scripts/windows-extract-xz.py")
+  PHPSFX_WINDOWS_PYTHON=$(python3 -c 'import sys; sys.stdout.write(sys.executable)')
+  export PHPSFX_WINDOWS_XZ_HELPER PHPSFX_WINDOWS_PYTHON
   python3 - "${filesystem_path}" <<'PY'
 from pathlib import Path
 import sys
@@ -248,10 +251,9 @@ command = (
     """cmd()->execWithResult("\\"{$_7z}\\" x -so {$filename} | tar -f - -x -C \\"{$target}\\" --strip-components 1"),"""
 )
 replacement_command = (
-    """                'xz', 'txz' => """
-    """cmd()->execWithResult("\\"" . """
-    """(getenv('PHPSFX_WINDOWS_TAR') ?: 'tar') . """
-    """ "\\" -xf \\"{$filename}\\" -C \\"{$target}\\" --strip-components 1"),"""
+    r"""                'xz', 'txz' => (new \Symfony\Component\Process\Process(["""
+    """getenv('PHPSFX_WINDOWS_PYTHON'), getenv('PHPSFX_WINDOWS_XZ_HELPER'), """
+    """$filename, $target], timeout: 300))->mustRun(),\n"""
     """                'gz', 'tgz', 'bz2' => """
     """cmd()->execWithResult("\\"{$_7z}\\" x -so {$filename} | \\"" . """
     """(getenv('PHPSFX_WINDOWS_TAR') ?: 'tar') . """

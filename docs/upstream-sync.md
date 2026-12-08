@@ -129,6 +129,8 @@ Windows x64 可以用 `Swoole\Coroutine\Http\Server` 提供单进程 HTTP 服务
 
 本仓库的 Windows 构建保留静态 OpenSSL、Brotli、nghttp2、原生 cURL hook，使用系统 DNS，省去构建器没有提供的 Zstd。PostgreSQL 包改用 vcpkg 的 `x64-windows-static` libpq，并保留 TLS。构建器原有 EDB `libpq.lib` 引用 `libpq.dll`。CI 从只含系统目录的 PATH 启动探针，再对打包后的 Hyperf Phar 请求 `/health`。四个 Windows 二进制的验收以对应作业结果为准。
 
+Windows 构建用 Python `lzma` 将 `.tar.xz`、`.txz` 还原为临时 TAR，再由系统 `tar.exe` 解包并去掉顶层目录。四个 Windows 作业直接读取 `nghttp2-1.71.0.tar.xz` 时均耗尽六小时限额。[构建日志](https://github.com/zoujingli/phpsfx/actions/runs/48116130654/job/147653892717)
+
 ## 当前本地适配
 
 1. `scripts/build-swoole-cli.sh` 按 `PHPSFX_PHP_VERSION` 将基线的 `sapi/PHP-VERSION.conf` 切换为 `8.4.27` 或 `8.5.12`，调用基线的 `sync-source-code.php`，并确认 `main/php_version.h` 报告精确版本。同一版本线的 patch 更新也必须同步，不能只比较 `8.4` / `8.5` 前缀。
