@@ -241,11 +241,14 @@ jobs:
         run: |
           set -eu
           workspace_native=$(pwd -W 2>/dev/null || cygpath -w "$(pwd)")
+          sdk_path=$(cygpath -aw .build/php-sdk)
+          test -f "${sdk_path}/bin/7za.exe"
+          test -f "${sdk_path}/phpsdk-vs17-x64.bat"
           {
             echo "PHPSFX_MICRO_SPC_DIR=${workspace_native}/.build/static-php-cli-micro-${PHPSFX_PHP_VERSION}-${PHPSFX_PLATFORM}-${PHPSFX_DB_VARIANT}"
             echo "PHPSFX_DIST_DIR=${workspace_native}/dist/micro-${PHPSFX_PHP_VERSION}-${PHPSFX_PLATFORM}-${PHPSFX_DB_VARIANT}"
             echo "PHPSFX_MICRO_SKIP_DOCTOR=1"
-            echo "PHP_SDK_PATH=$(cygpath -w .build/php-sdk)"
+            echo "PHP_SDK_PATH=${sdk_path}"
             printf '%s\n' 'PHPSFX_WINDOWS_TAR=C:\Windows\System32\tar.exe'
           } >> "$GITHUB_ENV"
 
