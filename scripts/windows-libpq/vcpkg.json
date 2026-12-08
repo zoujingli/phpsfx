@@ -1,0 +1,8 @@
+{
+  "name": "phpsfx-windows-pgsql",
+  "version-string": "1",
+  "builtin-baseline": "84bab45d415d22042bd0b9081aea57f362da3f35",
+  "dependencies": [
+    { "name": "libpq", "default-features": false, "features": ["openssl"] }
+  ]
+}

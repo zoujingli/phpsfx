@@ -1,0 +1,19 @@
+--- a/src/SPC/builder/extension/swoole.php
++++ b/src/SPC/builder/extension/swoole.php
+@@ -52,3 +52,3 @@
+         $arg .= ' --enable-swoole-coro-time --with-pic';
+-        $arg .= ' --enable-swoole-ssh --enable-swoole-curl';
++        $arg .= ' --enable-swoole-curl';
+ 
+@@ -61,3 +61,3 @@
+         $arg .= $this->builder->getLib('zstd') ? ' --enable-zstd' : '';
+-        $arg .= $this->builder->getLib('liburing') && getenv('SPC_LIBC') !== 'glibc' ? ' --enable-iouring --enable-uring-socket' : '--disable-iouring';
++        $arg .= $this->builder->getLib('liburing') && getenv('SPC_LIBC') !== 'glibc' ? ' --enable-iouring --enable-uring-socket' : ' --disable-iouring';
+         $arg .= $this->builder->getExt('sockets') ? ' --enable-sockets' : '';
+@@ -75,6 +75,2 @@
+ 
+-        if ($this->getExtVersion() >= '6.1.0') {
+-            $arg .= ' --enable-swoole-stdext';
+-        }
+-
+         if (SPCTarget::getTargetOS() === 'Darwin') {

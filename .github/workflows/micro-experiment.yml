@@ -12,9 +12,9 @@ on:
         default: 956fa13e7c390e3127cc0343215c00491f13a835
         type: string
       swoole_src_ref:
-        description: Swoole source tag or commit
+        description: Swoole release tag
         required: true
-        default: v6.2.5
+        default: v6.3.1
         type: string
       php84_full_version:
         description: Exact PHP 8.4 version
@@ -104,13 +104,13 @@ jobs:
             database: mysql
             profile: scripts/profiles/hyperfadmin-slim.env
             odbc: '0'
-            runner: windows-latest
+            runner: windows-2022
           - php: '8.4'
             platform: windows-x64
             database: pgsql
             profile: scripts/profiles/hyperfadmin-slim.env
             odbc: '0'
-            runner: windows-latest
+            runner: windows-2022
           - php: '8.5'
             platform: linux-x64
             database: mysql
@@ -176,13 +176,13 @@ jobs:
             database: mysql
             profile: scripts/profiles/hyperfadmin-slim.env
             odbc: '0'
-            runner: windows-latest
+            runner: windows-2022
           - php: '8.5'
             platform: windows-x64
             database: pgsql
             profile: scripts/profiles/hyperfadmin-slim.env
             odbc: '0'
-            runner: windows-latest
+            runner: windows-2022
     env:
       PHPSFX_PLATFORM: ${{ matrix.platform }}
       PHPSFX_PHP_VERSION: ${{ matrix.php }}
@@ -191,7 +191,7 @@ jobs:
       PHPSFX_SWOOLE_ODBC: ${{ matrix.odbc }}
       PHPSFX_PROFILE_FILE: ${{ matrix.profile }}
       PHPSFX_MICRO_SPC_REF: ${{ inputs.spc_ref || '956fa13e7c390e3127cc0343215c00491f13a835' }}
-      PHPSFX_SWOOLE_SRC_REF: ${{ inputs.swoole_src_ref || 'v6.2.5' }}
+      PHPSFX_SWOOLE_SRC_REF: ${{ inputs.swoole_src_ref || 'v6.3.1' }}
       PHPSFX_MICRO_SKIP_DOCTOR: '0'
       PHPSFX_MICRO_DYNAMIC_ODBC: '1'
       PHPSFX_MICRO_DISABLE_OPCACHE_JIT: '1'
@@ -226,6 +226,15 @@ jobs:
           set -eux
           HOMEBREW_NO_AUTO_UPDATE=1 brew install autoconf automake bison cmake coreutils flex gettext libtool meson nasm ninja pkg-config re2c xz yasm || true
 
+      - name: Install Windows PHP SDK for MSVC 2022
+        if: runner.os == 'Windows'
+        uses: actions/checkout@v4
+        with:
+          repository: php/php-sdk-binary-tools
+          ref: 73f9b80a55bf82cb4d3218c1e985a426ce289367
+          path: .build/php-sdk
+          persist-credentials: false
+
       - name: Normalize Windows build paths
         if: runner.os == 'Windows'
         shell: bash
@@ -236,6 +245,7 @@ jobs:
             echo "PHPSFX_MICRO_SPC_DIR=${workspace_native}/.build/static-php-cli-micro-${PHPSFX_PHP_VERSION}-${PHPSFX_PLATFORM}-${PHPSFX_DB_VARIANT}"
             echo "PHPSFX_DIST_DIR=${workspace_native}/dist/micro-${PHPSFX_PHP_VERSION}-${PHPSFX_PLATFORM}-${PHPSFX_DB_VARIANT}"
             echo "PHPSFX_MICRO_SKIP_DOCTOR=1"
+            echo "PHP_SDK_PATH=$(cygpath -w .build/php-sdk)"
             printf '%s\n' 'PHPSFX_WINDOWS_TAR=C:\Windows\System32\tar.exe'
           } >> "$GITHUB_ENV"
 
@@ -287,7 +297,7 @@ jobs:
         if: steps.build.outcome == 'success'
         shell: bash
         env:
-          PHPSFX_EXPECTED_SWOOLE_VERSION: ${{ inputs.swoole_src_ref || '6.2.5' }}
+          PHPSFX_EXPECTED_SWOOLE_VERSION: ${{ env.PHPSFX_SWOOLE_SRC_REF }}
           PHPSFX_ODBC_SMOKE_DRIVER: ${{ matrix.odbc == '1' && 'SQLite3' || '' }}
         run: |
           case "${PHPSFX_PLATFORM}" in
@@ -313,7 +323,6 @@ jobs:
 
   merge:
     name: Merge micro experiment evidence
-    if: always()
     needs: build
     runs-on: ubuntu-latest
     steps:

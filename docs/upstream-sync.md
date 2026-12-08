@@ -119,6 +119,16 @@ PHP 8.5 Linux x64 MySQL 代表包为 `35,972,872` bytes，日志中 `errors` 为
 
 Windows 不加入 Linux ODBC 的 `libodbc.so.2` 动态依赖合同，也不构建 ODBC 变体。当前 pinned static-php-cli 没有可用的 Windows `libcares` builder，Windows micro 构建移除该可选 Swoole DNS 依赖，使用系统解析，Linux/macOS 的 c-ares 配置不变。workflow 优先使用 Windows 系统 tar，避免 Git Bash 的 MinGW tar 临时目录问题，并在 static-php-cli checkout 内统一归档路径分隔符。验证脚本在 Windows runner 上将 micro 探针和 Phar smoke 输出为 `.exe` 后执行，继续覆盖 PHP/Swoole、PDO、Phar 资源、INI 注入和 Hyperf 3.2 健康检查。由于 static-php-cli 的 `doctor` 在 Git Bash 下可能误判 Visual Studio 不存在，Windows workflow 跳过该提示性检查，实际 MSVC 构建仍由后续构建步骤验证。完整结果以新 workflow 运行记录为准，当前 `micro-v6.2.5.2` 和正式 `swoole-cli` 发布不变。
 
+## micro.sfx 同步 Swoole 6.3.1
+
+官方于 2026-12-07 19:57（北京时间）发布 `v6.3.1`，对应提交 `16a1cec6f3f76f36af59e3d7c2bb0b2631a42a5c`。从 6.2.5 升级时，6.3.0 引入原生 Win32/IOCP，并将 `Swoole\Coroutine\Http\Client::$headers` 的键统一为小写、移除 `stdext`。6.3.1 修复 PHP 8.5 shutdown 函数注册、TLS 对端名称默认校验、Windows mutex 所有权交接等问题。[6.3.0 迁移说明](https://github.com/swoole/swoole-src/releases/tag/v6.3.0) · [6.3.1 正式发布](https://github.com/swoole/swoole-src/releases/tag/v6.3.1)
+
+Windows x64 可以用 `Swoole\Coroutine\Http\Server` 提供单进程 HTTP 服务，支持 Winsock 协程套接字、定时器和协程客户端。经典 `Swoole\Http\Server`、`Swoole\Process`、`Swoole\Process\Pool` 和 `Swoole\Table` 依赖的注册路径在 Windows 关闭。仓库的 Hyperf 3.2 fixture 在 Windows 使用 `Hyperf\Server\CoroutineServer` 与显式路由，在 Linux 和 macOS 使用 `SWOOLE_BASE`。依赖经典 Server、task worker 或进程池的 dmskc2 部署仍需 Unix 环境。[Windows 能力表](https://github.com/swoole/swoole-src/blob/16a1cec6f3f76f36af59e3d7c2bb0b2631a42a5c/docs/windows-native-support.md) · [扩展注册实现](https://github.com/swoole/swoole-src/blob/16a1cec6f3f76f36af59e3d7c2bb0b2631a42a5c/ext-src/php_swoole.cc) · [本仓库 Hyperf 配置](../tests/hyperf-smoke/config/autoload/server.php)
+
+上游 `config.w32` 通过 `PHP_SWOOLE_SHARED` 选择扩展链接方式，按 PHP 版本选择源码。它启用 OpenSSL、zlib、Brotli、Zstd 和 nghttp2，并用 `PHP_MYSQLND` 决定 MySQL 协程支持。上游 Windows 测试以 PHP 8.4 TS 加载扩展 DLL；本仓库的 PHP 8.4.27、8.5.12 各需在原生 Windows runner 上单独验收静态 micro 的 MySQL 和 PostgreSQL 产物。[Windows 构建配置](https://github.com/swoole/swoole-src/blob/16a1cec6f3f76f36af59e3d7c2bb0b2631a42a5c/config.w32) · [上游 Windows 测试矩阵](https://github.com/swoole/swoole-src/blob/16a1cec6f3f76f36af59e3d7c2bb0b2631a42a5c/.github/workflows/windows.yml)
+
+本仓库的 Windows 构建保留静态 OpenSSL、Brotli、nghttp2、原生 cURL hook，使用系统 DNS，省去构建器没有提供的 Zstd。PostgreSQL 包改用 vcpkg 的 `x64-windows-static` libpq，并保留 TLS。构建器原有 EDB `libpq.lib` 引用 `libpq.dll`。CI 从只含系统目录的 PATH 启动探针，再对打包后的 Hyperf Phar 请求 `/health`。四个 Windows 二进制的验收以对应作业结果为准。
+
 ## 当前本地适配
 
 1. `scripts/build-swoole-cli.sh` 按 `PHPSFX_PHP_VERSION` 将基线的 `sapi/PHP-VERSION.conf` 切换为 `8.4.27` 或 `8.5.12`，调用基线的 `sync-source-code.php`，并确认 `main/php_version.h` 报告精确版本。同一版本线的 patch 更新也必须同步，不能只比较 `8.4` / `8.5` 前缀。

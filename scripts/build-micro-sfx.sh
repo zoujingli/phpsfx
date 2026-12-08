@@ -3,6 +3,8 @@
 set -Eeuo pipefail
 
 ROOT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
+# The shared PDO profile has separate defaults for the legacy CLI release.
+: "${PHPSFX_SWOOLE_SRC_REF:=v6.3.1}"
 PROFILE_FILE=${PHPSFX_PROFILE_FILE:-"${ROOT_DIR}/scripts/profiles/hyperfadmin-slim.env"}
 if [[ -n "${PROFILE_FILE}" && "${PROFILE_FILE}" != none ]]; then
   [[ "${PROFILE_FILE}" = /* ]] || PROFILE_FILE="${ROOT_DIR}/${PROFILE_FILE}"
@@ -30,8 +32,7 @@ esac
 PHP_FULL_VERSION=${PHPSFX_PHP_FULL_VERSION:-${PHP_FULL_VERSION}}
 DB_VARIANT=${PHPSFX_DB_VARIANT:-mysql}
 SWOOLE_ODBC_ENABLED=${PHPSFX_SWOOLE_ODBC:-0}
-SWOOLE_SRC_REF=${PHPSFX_SWOOLE_SRC_REF:-v6.2.5}
-SWOOLE_SRC_REF="v${SWOOLE_SRC_REF#v}"
+SWOOLE_SRC_REF="v${PHPSFX_SWOOLE_SRC_REF#v}"
 EXPECTED_SWOOLE_VERSION=${PHPSFX_EXPECTED_SWOOLE_VERSION:-${SWOOLE_SRC_REF#v}}
 SPC_REPO=${PHPSFX_MICRO_SPC_REPO:-https://github.com/crazywhalecc/static-php-cli.git}
 SPC_REF=${PHPSFX_MICRO_SPC_REF:-956fa13e7c390e3127cc0343215c00491f13a835}
@@ -73,7 +74,7 @@ Important environment variables:
   PHPSFX_MICRO_SPC_REF           Pinned static-php-cli commit
   PHPSFX_MICRO_SPC_TARGET       Linux target override (ODBC defaults to glibc 2.17)
   PHPSFX_MICRO_DYNAMIC_ODBC     Use a dynamically linked unixODBC manager on Linux
-  PHPSFX_SWOOLE_SRC_REF          Swoole source tag/commit, default v6.2.5
+  PHPSFX_SWOOLE_SRC_REF          Swoole release tag, default v6.3.1
   PHPSFX_MICRO_SPC_DIR           Per-build static-php-cli checkout directory
   PHPSFX_MICRO_SKIP_DOCTOR      Set to 1 when the host build tools are preinstalled
   PHPSFX_MICRO_PREFER_PREBUILT  Set to 1 to use static-php-cli hosted packages
@@ -186,6 +187,7 @@ if (file_put_contents($path, $json) === false) {
 
 patch_windows_swoole_dependencies() {
   [[ "${PLATFORM}" == windows-* ]] || return 0
+  git -C "${SPC_DIR}" apply "${ROOT_DIR}/scripts/patches/spc-windows-micro.patch"
   local config_path="${SPC_DIR}/config/ext.json"
   php -r '
 $path = $argv[1];
@@ -193,17 +195,32 @@ $data = json_decode(file_get_contents($path), true, flags: JSON_THROW_ON_ERROR);
 if (!isset($data["swoole"]) || !is_array($data["swoole"])) {
     throw new RuntimeException("Missing Swoole extension configuration");
 }
-foreach (["lib-depends", "lib-depends-windows"] as $key) {
-    if (isset($data["swoole"][$key]) && is_array($data["swoole"][$key])) {
-        $data["swoole"][$key] = array_values(array_diff($data["swoole"][$key], ["libcares"]));
-    }
-}
+unset($data["swoole"]["unix-only"]);
+$data["swoole"]["lib-depends-windows"] = ["brotli", "nghttp2", "zlib"];
+// The bundled EDB libpq.lib imports libpq.dll. Stage the static MSVC build below.
+$data["pdo_pgsql"]["lib-depends-windows"] = [];
 $json = json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . "\n";
 if (file_put_contents($path, $json) === false) {
     throw new RuntimeException("Unable to write {$path}");
 }
 ' "${config_path}"
-  echo 'Removed unsupported Windows Swoole libcares dependency; native DNS remains available' >&2
+  echo 'Configured static Windows Swoole with IOCP and system DNS' >&2
+}
+
+stage_windows_libpq() {
+  [[ "${PLATFORM}-${DB_VARIANT}" == windows-x64-pgsql ]] || return 0
+  require_command vcpkg
+  local install="${SPC_DIR}/vcpkg-installed"
+  local prefix="${install}/x64-windows-static"
+  local root="${BUILD_ROOT_PATH:-${SPC_DIR}/buildroot}"
+  vcpkg install --triplet=x64-windows-static \
+    "--x-manifest-root=$(cygpath -m "${ROOT_DIR}/scripts/windows-libpq")" \
+    "--x-install-root=$(cygpath -m "${install}")"
+  mkdir -p "${root}/lib" "${root}/include/libpq"
+  cp "${prefix}/lib/"{libpq,libpgcommon,libpgport}.lib "${root}/lib/"
+  cp "${prefix}/include/"{libpq-fe.h,postgres_ext.h,pg_config_ext.h} "${root}/include/"
+  cp "${prefix}/include/libpq/libpq-fs.h" "${root}/include/libpq/"
+  export SPC_EXTRA_LIBS="${SPC_EXTRA_LIBS:+${SPC_EXTRA_LIBS} }libpgcommon.lib libpgport.lib secur32.lib ws2_32.lib crypt32.lib advapi32.lib shell32.lib wldap32.lib"
 }
 
 patch_windows_spc_paths() {
@@ -434,7 +451,7 @@ fi
 mkdir -p "${DIST_DIR}" "$(dirname "${SPC_DIR}")"
 if [[ ! -f "${SPC_DIR}/bin/spc" ]]; then
   rm -rf "${SPC_DIR}"
-  git clone --filter=blob:none "${SPC_REPO}" "${SPC_DIR}"
+  git clone --config core.autocrlf=false --filter=blob:none "${SPC_REPO}" "${SPC_DIR}"
 fi
 
 git -C "${SPC_DIR}" fetch --force --depth=1 origin "${SPC_REF}"
@@ -453,6 +470,9 @@ if [[ "${DB_VARIANT}" == odbc && "${PLATFORM}" == linux-* && "${MICRO_DYNAMIC_OD
 fi
 
 patch_dynamic_odbc_builder
+if [[ "${PLATFORM}" != windows-* && "${SWOOLE_SRC_REF}" == v6.3.1 ]]; then
+  git -C "${SPC_DIR}" apply "${ROOT_DIR}/scripts/patches/spc-swoole-631-unix.patch"
+fi
 patch_windows_swoole_dependencies
 patch_windows_spc_paths
 
@@ -470,7 +490,7 @@ fi
 DOWNLOAD_ARGS=(
   "--with-php=${PHP_FULL_VERSION}"
   "--for-extensions=${MICRO_EXTENSIONS}"
-  "--ignore-cache-sources=php-src"
+  "--ignore-cache-sources=php-src,swoole"
   "-G"
   "swoole:${SWOOLE_SRC_REF}:https://github.com/swoole/swoole-src.git"
 )
@@ -478,7 +498,17 @@ if [[ "${PREFER_PREBUILT}" == 1 ]]; then
   DOWNLOAD_ARGS+=(--prefer-pre-built)
 fi
 ./bin/spc download "${DOWNLOAD_ARGS[@]}"
+SWOOLE_CHECKOUT="${DOWNLOAD_PATH:-${SPC_DIR}/downloads}/swoole"
+SWOOLE_COMMIT=$(git -C "${SWOOLE_CHECKOUT}" rev-parse HEAD)
+if [[ "${SWOOLE_SRC_REF}" == v6.3.1 && "${SWOOLE_COMMIT}" != 16a1cec6f3f76f36af59e3d7c2bb0b2631a42a5c ]]; then
+  echo "Unexpected ${SWOOLE_SRC_REF} commit: ${SWOOLE_COMMIT}" >&2
+  exit 1
+fi
+if [[ "${PLATFORM}" == windows-* ]]; then
+  git -C "${SWOOLE_CHECKOUT}" apply "${ROOT_DIR}/scripts/patches/swoole-windows-micro.patch"
+fi
 patch_native_pdo_dependencies
+stage_windows_libpq
 BUILD_ARGS=("${MICRO_EXTENSIONS}" --build-micro --with-micro-fake-cli)
 if [[ "${DISABLE_OPCACHE_JIT}" == 1 ]]; then
   BUILD_ARGS+=(--disable-opcache-jit)
@@ -573,6 +603,7 @@ cat > "${DIST_DIR}/build-meta-${PHP_VERSION}-${PLATFORM}-${DB_VARIANT}.json" <<M
   "micro_spc_target": "${SPC_TARGET:-}",
   "micro_dynamic_odbc": ${MICRO_DYNAMIC_ODBC_JSON},
   "swoole_src_ref": "${SWOOLE_SRC_REF}",
+  "swoole_src_commit": "${SWOOLE_COMMIT}",
   "extensions": "${MICRO_EXTENSIONS}",
   "required_extensions": "${EXPECTED_EXTENSIONS}",
   "forbidden_extensions": "${FORBIDDEN_EXTENSIONS}",
