@@ -11,6 +11,10 @@ ROOT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 SWOOLE_CLI=$1
 EXPECTED_PREFIX=${PHPSFX_EXPECTED_PHP_PREFIX:-${PHPSFX_PHP_VERSION:-8.5}.}
 TMP_DIR=$(mktemp -d)
+suffix=
+if [[ "${SWOOLE_CLI}" == *.exe ]]; then
+  suffix=.exe
+fi
 trap 'rm -rf "${TMP_DIR}"' EXIT
 
 cat > "${TMP_DIR}/hello.php" <<'PHP'
@@ -18,8 +22,9 @@ cat > "${TMP_DIR}/hello.php" <<'PHP'
 echo "php:" . PHP_VERSION . ":" . PHP_SAPI . ":" . (defined('SWOOLE_CLI') ? 'swoole-cli' : 'plain') . PHP_EOL;
 PHP
 
-bash "${ROOT_DIR}/scripts/pack-php.sh" "${SWOOLE_CLI}" "${TMP_DIR}/hello.php" "${TMP_DIR}/hello-php"
-PHP_OUTPUT=$("${TMP_DIR}/hello-php" --self)
+bash "${ROOT_DIR}/scripts/pack-php.sh" "${SWOOLE_CLI}" "${TMP_DIR}/hello.php" "${TMP_DIR}/hello-php${suffix}"
+PHP_OUTPUT=$("${TMP_DIR}/hello-php${suffix}" --self)
+PHP_OUTPUT=${PHP_OUTPUT%$'\r'}
 echo "${PHP_OUTPUT}"
 case "${PHP_OUTPUT}" in
   php:${EXPECTED_PREFIX}*:cli:swoole-cli) ;;
@@ -38,8 +43,9 @@ $phar->stopBuffering();
 PHP
 php -d phar.readonly=0 "${TMP_DIR}/make-phar.php" "${TMP_DIR}/hello.phar"
 
-bash "${ROOT_DIR}/scripts/pack-phar.sh" "${SWOOLE_CLI}" "${TMP_DIR}/hello.phar" "${TMP_DIR}/hello-phar"
-PHAR_OUTPUT=$("${TMP_DIR}/hello-phar" --self)
+bash "${ROOT_DIR}/scripts/pack-phar.sh" "${SWOOLE_CLI}" "${TMP_DIR}/hello.phar" "${TMP_DIR}/hello-phar${suffix}"
+PHAR_OUTPUT=$("${TMP_DIR}/hello-phar${suffix}" --self)
+PHAR_OUTPUT=${PHAR_OUTPUT%$'\r'}
 echo "${PHAR_OUTPUT}"
 case "${PHAR_OUTPUT}" in
   phar:${EXPECTED_PREFIX}*:cli:swoole-cli) ;;

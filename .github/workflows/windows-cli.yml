@@ -1,0 +1,78 @@
+name: Windows Swoole CLI
+on:
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      php_version: {type: string, default: both}
+      version: {type: string, required: true}
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ${{ fromJSON(inputs.php_version == '8.4' && '["8.4"]' || inputs.php_version == '8.5' && '["8.5"]' || '["8.4","8.5"]') }}
+    env:
+      PHPSFX_PHP_VERSION: ${{ matrix.php }}
+      PHPSFX_RELEASE_VERSION: ${{ inputs.version || 'v6.3.1.0' }}
+      PHPSFX_WINDOWS_TAR: C:\Windows\System32\tar.exe
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: php/php-sdk-binary-tools
+          ref: 73f9b80a55bf82cb4d3218c1e985a426ce289367
+          path: .build/php-sdk
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: crazywhalecc/static-php-cli
+          ref: 956fa13e7c390e3127cc0343215c00491f13a835
+          path: .build/static-php-cli
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: swoole/swoole-cli
+          ref: e891b2b38720c5879c9a2c7894384b9af7228de0
+          sparse-checkout: sapi/cli
+          path: .build/cli-baseline
+          persist-credentials: false
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          tools: composer:v2
+          coverage: none
+          extensions: curl, openssl, mbstring, phar, zip, bz2
+      - name: Prepare MSVC tools
+        shell: pwsh
+        run: |
+          $archive = Join-Path $env:RUNNER_TEMP 'nasm.zip'
+          Invoke-WebRequest 'https://www.nasm.us/pub/nasm/releasebuilds/2.16.03/win64/nasm-2.16.03-win64.zip' -OutFile $archive
+          if ((Get-FileHash $archive -Algorithm SHA512).Hash -ne '22869ceb70ea0e6597fe06abe205b5d5dd66b41fe54dda73d338c488ba6ef13a39158f25b357616bf578752bb112869ef26ad897eb29352e85cf1ecc61a7c07a') { throw 'NASM checksum mismatch' }
+          Expand-Archive $archive -DestinationPath $env:RUNNER_TEMP
+          (Join-Path $env:RUNNER_TEMP 'nasm-2.16.03') >> $env:GITHUB_PATH
+          "PHP_SDK_PATH=$env:GITHUB_WORKSPACE\.build\php-sdk" >> $env:GITHUB_ENV
+      - name: Build and test native Windows CLI
+        shell: bash
+        run: |
+          export PATH="/c/Strawberry/perl/bin:$PATH"
+          perl -e 'die unless $^O eq "MSWin32"'
+          bash scripts/build-windows-cli.sh
+      - name: Upload Windows build logs
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-build-log-${{ matrix.php }}
+          path: .build/static-php-cli/log/*.log
+          include-hidden-files: true
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        with:
+          name: swoole-cli-php${{ matrix.php }}-windows-x64-sqlite-mysql-pgsql
+          path: dist/swoole-cli-php${{ matrix.php }}-windows-x64-sqlite-mysql-pgsql/*
+          if-no-files-found: error

@@ -1,0 +1,13 @@
+--- a/src/SPC/builder/extension/swoole.php
++++ b/src/SPC/builder/extension/swoole.php
+@@ -33,2 +33,10 @@
+ 
++    public function getWindowsConfigureArg(bool $shared = false): string
++    {
++        // php-src builds mysqlnd via --with-mysqlnd. Only the MySQL profile
++        // enables the independent Swoole mysqlnd hook.
++        return '--enable-swoole --enable-swoole-curl --enable-php-sockets' .
++            ($this->builder->getExt('swoole-hook-mysql') ? ' --enable-swoole-mysqlnd' : '');
++    }
++
+     public function getExtVersion(): ?string
