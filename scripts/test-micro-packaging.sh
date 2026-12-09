@@ -46,6 +46,23 @@ $phar->addFromString('index.php', <<<'APP'
 <?php
 $self = function_exists('micro_get_self_filename') ? micro_get_self_filename() : __FILE__;
 $resource = file_get_contents('phar://' . $self . '/resource.txt');
+if ($resource !== 'micro-resource-ok') {
+    $archive = Phar::running(false);
+    $paths = ['self' => $self, 'phar' => $archive, 'realpath' => realpath($self)];
+    $report = ['entry_resource_ok' => file_get_contents(__DIR__ . '/resource.txt') === 'micro-resource-ok'];
+    foreach ($paths as $name => $path) {
+        if (!is_string($path) || $path === '') {
+            continue;
+        }
+        $report[$name] = [
+            'path' => $path,
+            'opens_payload' => file_get_contents($path, false, null, 0, 5) === '<?php',
+            'resource_ok' => file_get_contents('phar://' . str_replace('\\', '/', $path) . '/resource.txt') === 'micro-resource-ok',
+        ];
+    }
+    fwrite(STDERR, 'Phar resource mismatch ' . json_encode($report, JSON_UNESCAPED_SLASHES) . PHP_EOL);
+    exit(1);
+}
 echo 'phar:' . PHP_VERSION . ':' . PHP_SAPI . ':' . $resource . ':' . (str_starts_with(__FILE__, 'phar://') ? 'self' : 'external') . PHP_EOL;
 APP
 );
