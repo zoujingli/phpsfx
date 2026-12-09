@@ -56,6 +56,9 @@ def expected_assets(dist: Path, version: str, php_versions: tuple[str, ...] | No
                     platform, database,
                     odbc and not (platform == "macos-a64" and suffix == "sqlite-mysql-pgsql"))
                 for platform in platforms for suffix, database, odbc in packages}
+    release_tuple = tuple(map(int, version.removeprefix("v").split(".")))
+    if release_tuple >= (6, 3, 1, 0):
+        variants["windows-x64-sqlite-mysql-pgsql"] = ("windows-x64", "sqlite-mysql-pgsql", False)
     identities = {(php, variant) for php in php_versions for variant in variants}
     count = len(identities)
     assert len(summary["platforms"]) == count
@@ -90,7 +93,8 @@ def expected_assets(dist: Path, version: str, php_versions: tuple[str, ...] | No
             meta = f"build-meta-{variant}.json"
         else:
             assert item["metadata_asset"] == ("build-meta.json" if compact else meta)
-        assert name == f"swoole-cli-php{item['php_version']}-{variant}"
+        windows = item["platform"] == "windows-x64"
+        assert name == f"swoole-cli-php{php}-{variant}" + (".exe" if windows else "")
         assert item["php_full_version"] == full_versions[php]
         assert item["php_full_version"].startswith(php + ".")
         swoole_ref = (os.getenv("PHPSFX_SWOOLE_SRC_REF") or version.rsplit(".", 1)[0]).removeprefix("v")
@@ -99,7 +103,7 @@ def expected_assets(dist: Path, version: str, php_versions: tuple[str, ...] | No
         platform, database, odbc = item["platform"], item["database_variant"], item["swoole_odbc"]
         assert isinstance(odbc, bool)
         assert (platform, database, odbc) == variants[variant]
-        assert item["profile"] == ("hyperfadmin-odbc" if odbc else "hyperfadmin-slim")
+        assert item["profile"] == ("windows-full" if windows else ("hyperfadmin-odbc" if odbc else "hyperfadmin-slim"))
         drivers = [] if database == "odbc" else database.split("-")
         assert item["required_pdo_drivers"] == ",".join(drivers + (["odbc"] if odbc else []))
         extensions = set(item["extensions"].split(","))
@@ -178,6 +182,8 @@ def check_public_links(assets: list[dict]) -> None:
     elif any(name.endswith("-sqlite-mysql-pgsql-odbc") for name in by_name):
         variants = ("linux-x64-mysql", "linux-a64-odbc", "macos-a64-sqlite-mysql-pgsql-odbc")
     php_versions = {name.split("-php", 1)[1].split("-", 1)[0] for name in by_name if name.startswith("swoole-cli-php")}
+    if any(name.endswith("-windows-x64-sqlite-mysql-pgsql.exe") for name in by_name):
+        variants += ("windows-x64-sqlite-mysql-pgsql.exe",)
     samples = ["SHA256SUMS", "build-meta.json"] + [
         f"swoole-cli-php{php}-{variant}" for php in sorted(php_versions) for variant in variants
     ]

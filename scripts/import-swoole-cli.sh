@@ -12,7 +12,7 @@ tests against the recommended upstream release when the runtime is already insta
 
 Environment:
   PHPSFX_SWOOLE_CLI_REF     Swoole CLI baseline commit recorded in metadata, default: e891b2b38720c5879c9a2c7894384b9af7228de0
-  PHPSFX_SWOOLE_SRC_REF     swoole-src ref recorded in metadata, default: v6.2.5
+  PHPSFX_SWOOLE_SRC_REF     swoole-src ref recorded in metadata, default: v6.3.1
   PHPSFX_EXPECTED_SWOOLE_VERSION Exact runtime Swoole version; inferred from numeric source tags
 USAGE
   exit 2
@@ -45,7 +45,7 @@ case "${PHP_VERSION}" in
   *) echo "Unsupported PHPSFX_PHP_VERSION: ${PHP_VERSION}" >&2; exit 2 ;;
 esac
 SWOOLE_CLI_REF=${PHPSFX_SWOOLE_CLI_REF:-e891b2b38720c5879c9a2c7894384b9af7228de0}
-SWOOLE_SRC_REF=${PHPSFX_SWOOLE_SRC_REF:-v6.2.5}
+SWOOLE_SRC_REF=${PHPSFX_SWOOLE_SRC_REF:-v6.3.1}
 if [[ "${SWOOLE_SRC_REF}" =~ ^[0-9]+(\.[0-9]+)+([._-].*)?$ ]]; then
   SWOOLE_SRC_REF="v${SWOOLE_SRC_REF}"
 fi
@@ -147,7 +147,7 @@ cat > "${DIST_DIR}/${METADATA_ASSET}" <<META
   "metadata_asset": "build-meta.json",
   "profile": "${PROFILE_NAME}",
   "database_variant": "${DB_VARIANT}",
-  "cli_version": "${PHPSFX_RELEASE_VERSION:-v6.2.5.1}",
+  "cli_version": "${PHPSFX_RELEASE_VERSION:-v6.3.1.0}",
   "php_version": "${PHP_VERSION}",
   "php_full_version": "${PHP_FULL_VERSION}",
   "swoole_version": "${SWOOLE_VERSION}",

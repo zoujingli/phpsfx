@@ -103,6 +103,12 @@ v6.2.5.1 CI 运行 `43008772159` 的 25 个 job 全部成功，24 个二进制�
 6. phpredis 固定为 6.3.0（PHP 8.5 的 smart-string 头文件已从 `ext/standard` 移至 Zend）。仅 PHP 8.5 构建移除旧 OPcache 注册/stub、补入 lexbor/uri，8.4 保留基线注册方式。Swoole 6.2.5 和新 CLI 基线已包含睡眠函数及 libiconv URL 修复，本地不再重复应用。
 7. `scripts/validate-swoole-cli.sh` 强制检查目标 PHP 精确版本、Swoole 6.2.5、所选 PDO driver 集合（含未选驱动缺席）、含 SQLite 包的 PDO SQLite 本地读写，以及禁止扩展集合；显式指定旧源码 ref 时按该版本验证。
 
+## v6.3.1.0 同步 Swoole 6.3.1、增加 Windows x64
+
+Swoole 扩展固定到 `v6.3.1`（`16a1cec6f3f76f36af59e3d7c2bb0b2631a42a5c`）。CLI 构建和 `--self` 读取逻辑沿用官方稳定基线 `v6.2.5.0`（`e891b2b38720c5879c9a2c7894384b9af7228de0`）。PHP 两条线继续使用 8.4.27、8.5.12。
+
+Windows 使用 MSVC 编译原生 PHP CLI，链接静态 Swoole、Redis 和三个 PDO 驱动。打包沿用同一个 8 字节长度尾部。Windows 工作流分别构建两个 `.exe`，验收独立执行、PDO 驱动集合、SQLite 读写、PHP/Phar `--self` 和协程 HTTP。资产命名和平台矩阵见 [README](../README.md#release-产物)。
+
 ## 参考官方更新的流程
 
 在需要吸收官方优化时：

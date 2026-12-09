@@ -7,7 +7,7 @@ if [[ $# -lt 1 || $# -gt 3 ]]; then
 Usage: scripts/download-release-asset.sh <platform>[-<package>] [version] [output-file]
 
 Current packages: mysql (default), pgsql, odbc, sqlite-mysql-pgsql
-Current platforms: linux-x64, linux-a64, macos-a64
+Current platforms: linux-x64, linux-a64, macos-a64, windows-x64 (one sqlite-mysql-pgsql .exe)
 
 Examples:
   scripts/download-release-asset.sh linux-x64 latest /tmp/swoole-cli
@@ -33,7 +33,7 @@ REPO=${PHPSFX_RELEASE_REPO:-zoujingli/phpsfx}
 PHP_VERSION=${PHPSFX_PHP_VERSION:-8.5}
 ASSET_PREFIX=${PHPSFX_ASSET_PREFIX:-swoole-cli}
 
-if [[ "${PLATFORM}" =~ ^(linux-x64|linux-a64|macos-x64|macos-a64)(-(sqlite-mysql-pgsql|mysql-pgsql-sqlite|mysql-sqlite|pgsql-sqlite|mysql-pgsql|mysql|pgsql|sqlite))?(-odbc)?$ ]]; then
+if [[ "${PLATFORM}" =~ ^(linux-x64|linux-a64|macos-x64|macos-a64|windows-x64)(-(sqlite-mysql-pgsql|mysql-pgsql-sqlite|mysql-sqlite|pgsql-sqlite|mysql-pgsql|mysql|pgsql|sqlite))?(-odbc)?$ ]]; then
   platform_name=${BASH_REMATCH[1]}
   database=${BASH_REMATCH[3]:-}
 else
@@ -66,7 +66,16 @@ elif [[ "${VERSION}" =~ ^v([0-9]+)\.([0-9]+)\.([0-9]+)\.([0-9]+)$ ]]; then
   fi
 fi
 
-if [[ "${asset_generation}" -ge 3 ]]; then
+if [[ "${platform_name}" == windows-x64 ]]; then
+  if [[ "${VERSION}" != latest ]] &&
+    { [[ "${asset_generation}" -ne 4 ]] || (( 10#${major} == 6 && (10#${minor} < 3 || (10#${minor} == 3 && 10#${patch} < 1)) )); }; then
+    echo "Version ${VERSION} has no Windows CLI" >&2; exit 2
+  fi
+  case "${PLATFORM}" in
+    windows-x64|windows-x64-sqlite-mysql-pgsql) PLATFORM=windows-x64-sqlite-mysql-pgsql.exe ;;
+    *) echo "Windows x64 provides one sqlite-mysql-pgsql package" >&2; exit 2 ;;
+  esac
+elif [[ "${asset_generation}" -ge 3 ]]; then
   if [[ "${platform_name}" == macos-x64 ]]; then
     echo "Version ${VERSION} only publishes macOS ARM64; use an older tag for Intel" >&2
     exit 2
