@@ -29,3 +29,11 @@
          return VCWD_LSTAT(url, &ssb->sb);
 +#endif
      }
+--- a/src/coroutine/iocp.cc
++++ b/src/coroutine/iocp.cc
+@@ -25,4 +25,5 @@
+ #ifdef realpath
+ #undef realpath
+ #endif
++#include "Zend/zend_portability.h"
+ #include "win32/ioutil.h"
