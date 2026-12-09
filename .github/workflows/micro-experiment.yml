@@ -366,5 +366,5 @@ jobs:
           if-no-files-found: warn
           path: |
             evidence/
-            !evidence/**/SHA256SUMS
+            !evidence/dist/**/SHA256SUMS
             !evidence/logs/**
