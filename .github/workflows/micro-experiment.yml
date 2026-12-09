@@ -364,4 +364,7 @@ jobs:
           name: micro-experiment-merged
           retention-days: 30
           if-no-files-found: warn
-          path: evidence/
+          path: |
+            evidence/
+            !evidence/**/SHA256SUMS
+            !evidence/logs/**
