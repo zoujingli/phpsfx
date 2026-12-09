@@ -489,10 +489,14 @@ if [[ "${SKIP_DOCTOR}" != 1 ]]; then
   "${SPC_DIR}/bin/spc" doctor --auto-fix
 fi
 
+refresh_sources=php-src,swoole
+if [[ "${PLATFORM}" == windows-x64 ]]; then
+  refresh_sources+=,micro
+fi
 DOWNLOAD_ARGS=(
   "--with-php=${PHP_FULL_VERSION}"
   "--for-extensions=${MICRO_EXTENSIONS}"
-  "--ignore-cache-sources=php-src,swoole"
+  "--ignore-cache-sources=${refresh_sources}"
   "-G"
   "swoole:${SWOOLE_SRC_REF}:https://github.com/swoole/swoole-src.git"
 )
@@ -526,6 +530,13 @@ if [[ "${SWOOLE_SRC_REF}" == v6.3.1 && "${SWOOLE_COMMIT}" != 16a1cec6f3f76f36af5
 fi
 if [[ "${PLATFORM}" == windows-* ]]; then
   git -C "${SWOOLE_CHECKOUT}" apply "${ROOT_DIR}/scripts/patches/swoole-windows-micro.patch"
+  micro_checkout="${DOWNLOAD_PATH:-${SPC_DIR}/downloads}/micro"
+  micro_ref=fb6d497b6f4cf138ee3851a30c905d64b7b19aed
+  if [[ "$(git -C "${micro_checkout}" rev-parse HEAD)" != "${micro_ref}" ]]; then
+    git -C "${micro_checkout}" fetch --depth=1 origin "${micro_ref}"
+    git -C "${micro_checkout}" checkout --detach "${micro_ref}"
+  fi
+  git -C "${micro_checkout}" apply --ignore-space-change "${ROOT_DIR}/scripts/patches/phpmicro-windows-long-path.patch"
 fi
 patch_native_pdo_dependencies
 stage_windows_libpq

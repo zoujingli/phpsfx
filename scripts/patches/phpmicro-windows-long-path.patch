@@ -1,0 +1,19 @@
+--- a/php_micro_fileinfo.c
++++ b/php_micro_fileinfo.c
+@@ -702,1 +702,16 @@
++    /* Phar resolves 8.3 components before reopening the executable. */
++    DWORD long_chars = GetLongPathNameW(self_filename, NULL, 0);
++    if (long_chars > 0) {
++        WCHAR *long_path = malloc((size_t) long_chars * sizeof(WCHAR));
++        if (long_path != NULL) {
++            DWORD copied = GetLongPathNameW(self_filename, long_path, long_chars);
++            if (copied > 0 && copied < long_chars) {
++                free(self_filename);
++                self_filename = long_path;
++                wapiret = copied;
++            } else {
++                free(long_path);
++            }
++        }
++    }
+     if (wapiret > MAX_PATH && memcmp(L"\\\\?\\", self_filename, 4 * sizeof(WCHAR))) {

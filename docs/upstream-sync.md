@@ -131,6 +131,8 @@ Windows x64 可以用 `Swoole\Coroutine\Http\Server` 提供单进程 HTTP 服务
 
 Windows 构建用 Python `lzma` 将 `.tar.xz`、`.txz` 还原为临时 TAR，再由系统 `tar.exe` 解包并去掉顶层目录。四个 Windows 作业直接读取 `nghttp2-1.71.0.tar.xz` 时均耗尽六小时限额。[构建日志](https://github.com/zoujingli/phpsfx/actions/runs/48116130654/job/147653892717)
 
+Windows 使用 phpmicro 提交 `fb6d497b6f4cf138ee3851a30c905d64b7b19aed`。从含 8.3 短目录名的路径启动时，micro 展开自身文件名，与 Phar 使用的长路径一致。这样 `micro_get_self_filename()` 和 Phar 入口的 `__DIR__` 都能读取归档内的资源。
+
 ## 当前本地适配
 
 1. `scripts/build-swoole-cli.sh` 按 `PHPSFX_PHP_VERSION` 将基线的 `sapi/PHP-VERSION.conf` 切换为 `8.4.27` 或 `8.5.12`，调用基线的 `sync-source-code.php`，并确认 `main/php_version.h` 报告精确版本。同一版本线的 patch 更新也必须同步，不能只比较 `8.4` / `8.5` 前缀。
