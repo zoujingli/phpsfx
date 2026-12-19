@@ -32,7 +32,7 @@ class ReleaseAssetTests(unittest.TestCase):
                         ("odbc", "odbc", True), ("sqlite-mysql-pgsql-odbc", "sqlite-mysql-pgsql", True)]
         if compact and version != "v6.2.3.4":
             packages[-1] = ("sqlite-mysql-pgsql", "sqlite-mysql-pgsql", True)
-        if version == "v6.3.1.0":
+        if version in ("v6.3.1.0", "v6.3.2.0"):
             platforms += ("windows-x64",)
         for php in php_versions:
             full = full_versions[php]
@@ -141,14 +141,20 @@ class ReleaseAssetTests(unittest.TestCase):
                     verify.expected_assets(dist, "v6.2.3.6")
 
     def test_updated_swoole_and_legacy_release_versions_validate(self):
-        for version in ("v6.2.3.6", "v6.2.4.0", "v6.2.5.0", "v6.2.5.1", "v6.3.1.0"):
+        for version in ("v6.2.3.6", "v6.2.4.0", "v6.2.5.0", "v6.2.5.1", "v6.3.1.0", "v6.3.2.0"):
             with self.subTest(version=version), tempfile.TemporaryDirectory() as directory:
                 dist, _ = self.make_dist(directory, version=version)
-                self.assertEqual(len(verify.expected_assets(dist, version)), 28 if version == "v6.3.1.0" else 26)
+                self.assertEqual(
+                    len(verify.expected_assets(dist, version)),
+                    28 if version in ("v6.3.1.0", "v6.3.2.0") else 26,
+                )
                 result = subprocess.run(["python3", str(SCRIPT), "--local", version, str(dist)],
                                         capture_output=True, text=True)
                 self.assertEqual(result.returncode, 0, result.stderr)
-                self.assertIn(f"Verified {26 if version == 'v6.3.1.0' else 24} local binaries", result.stdout)
+                self.assertIn(
+                    f"Verified {26 if version in ('v6.3.1.0', 'v6.3.2.0') else 24} local binaries",
+                    result.stdout,
+                )
 
     def test_rejects_previous_swoole_version_in_updated_release(self):
         with tempfile.TemporaryDirectory() as directory:

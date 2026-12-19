@@ -33,9 +33,9 @@ for php_version in 8.4 8.5; do
         expected=$2
         [[ "${PHPSFX_ASSET_SUFFIX}" == "$3" ]] || exit 1
         [[ "${PHPSFX_REQUIRED_PDO_DRIVERS}" == "${expected}" ]] || exit 1
-        [[ "${PHPSFX_RELEASE_VERSION}" == v6.3.1.0 ]] || exit 1
+        [[ "${PHPSFX_RELEASE_VERSION}" == v6.3.2.0 ]] || exit 1
         [[ "${PHPSFX_SWOOLE_CLI_REF}" == e891b2b38720c5879c9a2c7894384b9af7228de0 ]] || exit 1
-        [[ "${PHPSFX_SWOOLE_SRC_REF}" == v6.3.1 ]] || exit 1
+        [[ "${PHPSFX_SWOOLE_SRC_REF}" == v6.3.2 ]] || exit 1
         [[ "${PHPSFX_PHP_FULL_VERSION}" == "$4" ]] || exit 1
         [[ "${PHPSFX_SWOOLE_ODBC:-0}" == "$5" ]] || exit 1
         for driver in mysql pgsql sqlite; do
@@ -104,6 +104,7 @@ check_download linux-x64 v6.2.3.3 download/v6.2.3.3/swoole-cli-php8.4-linux-x64-
 check_download linux-x64 latest latest/download/swoole-cli-php8.5-linux-x64-mysql
 check_download linux-x64-odbc latest latest/download/swoole-cli-php8.5-linux-x64-odbc
 check_download windows-x64 v6.3.1.0 download/v6.3.1.0/swoole-cli-php8.4-windows-x64-sqlite-mysql-pgsql.exe 8.4
+check_download windows-x64 v6.3.2.0 download/v6.3.2.0/swoole-cli-php8.4-windows-x64-sqlite-mysql-pgsql.exe 8.4
 check_download windows-x64-sqlite-mysql-pgsql latest latest/download/swoole-cli-php8.5-windows-x64-sqlite-mysql-pgsql.exe
 for unsupported in 'windows-x64 v6.2.5.1' 'windows-x64-odbc latest' 'windows-x64-mysql latest'; do
   read -r target release <<< "$unsupported"
@@ -127,7 +128,7 @@ for php_version in 8.4 8.5; do
   for platform in linux-x64 linux-a64 macos-a64; do
     for package in mysql pgsql odbc sqlite-mysql-pgsql; do
       check_download "${platform}-${package}" latest "latest/download/swoole-cli-php${php_version}-${platform}-${package}" "${php_version}"
-      for version in v6.2.3.5 v6.2.3.6 v6.2.4.0 v6.2.5.0 v6.2.5.1 v6.3.1.0; do
+      for version in v6.2.3.5 v6.2.3.6 v6.2.4.0 v6.2.5.0 v6.2.5.1 v6.3.1.0 v6.3.2.0; do
         check_download "${platform}-${package}" "${version}" "download/${version}/swoole-cli-php${php_version}-${platform}-${package}" "${php_version}"
       done
     done
