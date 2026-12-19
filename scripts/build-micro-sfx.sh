@@ -486,6 +486,16 @@ composer install --working-dir="${SPC_DIR}" --no-dev --no-interaction --no-progr
 
 cd "${SPC_DIR}"
 if [[ "${SKIP_DOCTOR}" != 1 ]]; then
+  # Prime the pinned doctor's source lock: musl.libc.org regularly times out on GitHub runners.
+  if [[ "${GITHUB_ACTIONS:-}" == true && "${PLATFORM}" == linux-* && "${SPC_TARGET:-}" != *gnu* ]]; then
+    musl='musl-1.2.5'
+    ./bin/spc download "${musl}" -U "${musl}:https://sources.buildroot.net/musl/${musl}.tar.gz" --retry 2 ||
+      ./bin/spc download "${musl}" -U "${musl}:https://musl.libc.org/releases/${musl}.tar.gz"
+    [[ "$(sha256_file "${DOWNLOAD_PATH:-${SPC_DIR}/downloads}/${musl}.tar.gz")" == a9a118bbe84d8764da0ea0d28b3ab3fae8477fc7e4085d90102b8596fc7c75e4 ]] || {
+      echo "musl source checksum mismatch: ${musl}.tar.gz" >&2
+      exit 1
+    }
+  fi
   "${SPC_DIR}/bin/spc" doctor --auto-fix
 fi
 
