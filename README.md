@@ -2,7 +2,7 @@
 
 这是 `micro.sfx` 远程分支的独立实验说明。目标是用 PHP micro SAPI 承载当前 dmskc2 所需的 Swoole、PDO、Redis、Phar 和基础 PHP 能力，再把应用 Phar 追加为可直接执行的单文件程序。实验链与正式 `swoole-cli` 发行链并行，现有 Swoole CLI 分支、tag、Release 和生产部署文件保持不变。
 
-当前实验固定 PHP `8.4.27`、`8.5.12` 和 Swoole `6.3.1`。每条 PHP 线构建 Linux x64/ARM64 的 MySQL、PostgreSQL、ODBC 包，以及 macOS Intel/ARM64 和原生 Windows x64 的 MySQL、PostgreSQL 包。每包只启用对应的 PDO 驱动，保留 OPcache，默认关闭 JIT。
+当前实验固定 PHP `8.4.27`、`8.5.12` 和 Swoole [6.3.2](docs/upstream-sync.md#microsfx-同步-swoole-632)。每条 PHP 线构建 Linux x64/ARM64 的 MySQL、PostgreSQL、ODBC 包，以及 macOS Intel/ARM64 和原生 Windows x64 的 MySQL、PostgreSQL 包。每包只启用对应的 PDO 驱动，保留 OPcache，默认关闭 JIT。
 
 Windows 使用 IOCP 和单进程 `Swoole\Coroutine\Http\Server`。Hyperf 3.2 的健康检查使用 `Hyperf\Server\CoroutineServer`。依赖经典 Server、task worker、`Process\Pool` 或 `Table` 的 dmskc2 服务仍需 Linux。Windows 构建示例（在 Git Bash 中执行）：
 

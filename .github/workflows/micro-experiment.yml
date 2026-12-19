@@ -14,7 +14,7 @@ on:
       swoole_src_ref:
         description: Swoole release tag
         required: true
-        default: v6.3.1
+        default: v6.3.2
         type: string
       php84_full_version:
         description: Exact PHP 8.4 version
@@ -191,7 +191,7 @@ jobs:
       PHPSFX_SWOOLE_ODBC: ${{ matrix.odbc }}
       PHPSFX_PROFILE_FILE: ${{ matrix.profile }}
       PHPSFX_MICRO_SPC_REF: ${{ inputs.spc_ref || '956fa13e7c390e3127cc0343215c00491f13a835' }}
-      PHPSFX_SWOOLE_SRC_REF: ${{ inputs.swoole_src_ref || 'v6.3.1' }}
+      PHPSFX_SWOOLE_SRC_REF: ${{ inputs.swoole_src_ref || 'v6.3.2' }}
       PHPSFX_MICRO_SKIP_DOCTOR: '0'
       PHPSFX_MICRO_DYNAMIC_ODBC: '1'
       PHPSFX_MICRO_DISABLE_OPCACHE_JIT: '1'
