@@ -93,6 +93,16 @@ v6.2.5.0 的 dmskc2 代表运行时仍包含调试符号。对同一份可执行
 
 v6.2.5.1 CI 运行 `43008772159` 的 25 个 job 全部成功，24 个二进制总大小由 v6.2.5.0 的 1,103,076,376 bytes 降至 1,016,801,832 bytes，减少 86,274,544 bytes（7.82%）。合并 artifact 为 50 个文件，归档 SHA-256 为 `5003777229c179a824829c67b94041930e10468e6fccd03835e496033b5e44c1`；分页 Release API 核对 26 个资产的名称、大小和 SHA-256 全部一致，6 个代表下载链接通过 HTTP 206 探针。
 
+## v6.3.2.0 同步 Swoole 6.3.2
+
+2026-12-09 核对官方发布：Swoole `v6.3.2` 已正式发布，对应 commit `864072a0e8fa8d703a1bbd23a1f05402bf433229`；源码归档 SHA-256 为 `ffd739e0e3caf564cdb28cccef9768581af507b72ccc18393e7abfed374aac9a`。PHP 官方 release API 仍确认两条版本线为 `8.4.27` 和 `8.5.12`，官方 CLI 构建基线继续固定为 `e891b2b38720c5879c9a2c7894384b9af7228de0`。
+
+构建默认值、导入元数据、Windows workflow 和发行校验已同步到 CLI `v6.3.2.0` / Swoole `v6.3.2`。上游变更涉及 HTTP/1/2、WebSocket、Reactor、协程资源、Windows IOCP 及 PHP 8.5 PostgreSQL 等修复和性能优化；当前仓库保留 PHP 8.5、PDO、SFX/Phar 及 Windows 必需适配。按用户确认，本轮不扩大 ODBC 全量构建或外部数据库验收，现有 ODBC 代码路径仅保持兼容。
+
+Swoole 6.3.2 的 Windows `config.w32` 改为同时检测 `libzstd_a.lib;libzstd.lib` 并在缺失时终止配置，且源码已内置 `Zend/zend_portability.h` 的 Windows include。仓库 Windows 补丁因此删除整个旧 zstd 检测块和重复 include，仅保留 mysqlnd gating 与非 ZTS `php_win32_ioutil_lstat` 修复；Linux/macOS 构建链和已发布 `v6.3.1.0` tag/Release 不移动、不覆盖。
+
+本次变更只更新构建默认值、Windows 适配、发行矩阵 fixture 和使用文档，不在本地重复构建完整 24/26 个跨平台二进制。完成前至少执行 shell 语法、资产核验单测、发行配置兼容测试、workflow 静态检查和 `git diff --check`；完整构建、发布资产和公开下载链接以新 tag 的 GitHub Actions 及发布后分页 API 核验为准。ODBC、外部 MySQL/PostgreSQL/厂商数据库连接不在本轮验收范围。
+
 ## 当前本地适配
 
 1. `scripts/build-swoole-cli.sh` 按 `PHPSFX_PHP_VERSION` 将基线的 `sapi/PHP-VERSION.conf` 切换为 `8.4.27` 或 `8.5.12`，调用基线的 `sync-source-code.php`，并确认 `main/php_version.h` 报告精确版本。同一版本线的 patch 更新也必须同步，不能只比较 `8.4` / `8.5` 前缀。
