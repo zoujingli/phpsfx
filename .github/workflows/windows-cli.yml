@@ -19,7 +19,7 @@ jobs:
         php: ${{ fromJSON(inputs.php_version == '8.4' && '["8.4"]' || inputs.php_version == '8.5' && '["8.5"]' || '["8.4","8.5"]') }}
     env:
       PHPSFX_PHP_VERSION: ${{ matrix.php }}
-      PHPSFX_RELEASE_VERSION: ${{ inputs.version || 'v6.3.1.0' }}
+      PHPSFX_RELEASE_VERSION: ${{ inputs.version || 'v6.3.2.0' }}
       PHPSFX_WINDOWS_TAR: C:\Windows\System32\tar.exe
     steps:
       - uses: actions/checkout@v4

@@ -9,7 +9,7 @@ on:
       version:
         description: 'Self-maintained swoole-cli release or workflow artifact version'
         required: true
-        default: 'v6.3.1.0'
+        default: 'v6.3.2.0'
         type: string
       publish:
         description: 'Create a GitHub Release after all builds and checks pass'
@@ -45,7 +45,7 @@ on:
       swoole_src_ref:
         description: 'swoole-src branch, tag, or commit'
         required: true
-        default: 'v6.3.1'
+        default: 'v6.3.2'
         type: string
       prepare_flags:
         description: 'Optional prepare.php flags. Leave empty to use repository defaults.'
@@ -92,7 +92,7 @@ jobs:
       PHPSFX_PHP_VERSION: ${{ matrix.php }}
       PHPSFX_PHP_FULL_VERSION: ${{ github.event.inputs.php_full_version || (matrix.php == '8.4' && (github.event.inputs.php84_full_version || '8.4.27')) || github.event.inputs.php85_full_version || '8.5.12' }}
       PHPSFX_SWOOLE_CLI_REF: ${{ github.event.inputs.swoole_cli_ref || 'e891b2b38720c5879c9a2c7894384b9af7228de0' }}
-      PHPSFX_SWOOLE_SRC_REF: ${{ github.event.inputs.swoole_src_ref || 'v6.3.1' }}
+      PHPSFX_SWOOLE_SRC_REF: ${{ github.event.inputs.swoole_src_ref || 'v6.3.2' }}
       PHPSFX_DIST_DIR: ${{ github.workspace }}/dist/${{ format('php{0}-{1}-{2}', matrix.php, matrix.platform.name, matrix.package.name) }}
       PHPSFX_BUILD_JOBS: 2
 
@@ -268,7 +268,7 @@ jobs:
       PHPSFX_PHP84_FULL_VERSION: ${{ (github.event.inputs.php_version == '8.4' && github.event.inputs.php_full_version) || github.event.inputs.php84_full_version || '8.4.27' }}
       PHPSFX_PHP85_FULL_VERSION: ${{ (github.event.inputs.php_version == '8.5' && github.event.inputs.php_full_version) || github.event.inputs.php85_full_version || '8.5.12' }}
       PHPSFX_SWOOLE_CLI_REF: ${{ github.event.inputs.swoole_cli_ref || 'e891b2b38720c5879c9a2c7894384b9af7228de0' }}
-      PHPSFX_SWOOLE_SRC_REF: ${{ github.event.inputs.swoole_src_ref || 'v6.3.1' }}
+      PHPSFX_SWOOLE_SRC_REF: ${{ github.event.inputs.swoole_src_ref || 'v6.3.2' }}
       PHPSFX_SWOOLE_CLI_PREPARE_FLAGS: ${{ github.event.inputs.prepare_flags }}
     steps:
       - name: Checkout self-maintained swoole-cli
