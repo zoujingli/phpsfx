@@ -2,7 +2,7 @@
 
 这是 `micro.sfx` 远程分支的独立实验说明。目标是用 PHP micro SAPI 承载当前 dmskc2 所需的 Swoole、PDO、Redis、Phar 和基础 PHP 能力，再把应用 Phar 追加为可直接执行的单文件程序。实验链与正式 `swoole-cli` 发行链并行，现有 Swoole CLI 分支、tag、Release 和生产部署文件保持不变。
 
-当前实验固定 PHP `8.4.27`、`8.5.12` 和 Swoole [6.3.2](docs/upstream-sync.md#microsfx-同步-swoole-632)。每条 PHP 线构建 Linux x64/ARM64 的 MySQL、PostgreSQL、ODBC 包，以及 macOS Intel/ARM64 和原生 Windows x64 的 MySQL、PostgreSQL 包。每包只启用对应的 PDO 驱动，保留 OPcache，默认关闭 JIT。
+当前实验固定 PHP `8.4.27`、`8.5.12` 和 Swoole [6.3.2](docs/upstream-sync.md#microsfx-同步-swoole-632)。每条 PHP 线构建 Linux x64/ARM64 的 MySQL、PostgreSQL、ODBC 包，以及 macOS ARM64 和原生 Windows x64 的 MySQL、PostgreSQL 包。每包只启用对应的 PDO 驱动，保留 OPcache，默认关闭 JIT。两条线共 20 个运行时，另加 `build-meta.json` 和 `SHA256SUMS`，发布时共 22 个资产。
 
 Windows 使用 IOCP 和单进程 `Swoole\Coroutine\Http\Server`。Hyperf 3.2 的健康检查使用 `Hyperf\Server\CoroutineServer`。依赖经典 Server、task worker、`Process\Pool` 或 `Table` 的 dmskc2 服务仍需 Linux。Windows 构建示例（在 Git Bash 中执行）：
 
@@ -452,7 +452,7 @@ bash scripts/build-micro-sfx.sh linux-x64
 # Linux ARM64 使用：bash scripts/build-micro-sfx.sh linux-a64
 ```
 
-构建产物位于 `dist/micro-<php>-<platform>-<variant>/`。PHP 8.4 和 8.5 各自使用独立目录，每条线固定以下十二个文件名：
+构建产物位于 `dist/micro-<php>-<platform>-<variant>/`。PHP 8.4 和 8.5 各自使用独立目录，每条线固定以下十个文件名：
 
 ```text
 linux.x64.mysql.sfx
@@ -461,15 +461,13 @@ linux.x64.odbc.sfx
 linux.a64.mysql.sfx
 linux.a64.pgsql.sfx
 linux.a64.odbc.sfx
-macos.x64.mysql.sfx
-macos.x64.pgsql.sfx
 macos.a64.mysql.sfx
 macos.a64.pgsql.sfx
 windows.x64.mysql.sfx
 windows.x64.pgsql.sfx
 ```
 
-构建脚本写入独立元数据和 `SHA256SUMS`，并执行版本、扩展、单 PDO 集合和 ODBC 动态依赖校验；workflow 继续验证 Phar 打包与 Hyperf。合并 artifact 保留 PHP 版本目录，汇总元数据的 `asset_path` 和根目录 `SHA256SUMS` 使用相对路径，避免两条 PHP 线同名覆盖。汇总必须验证全部 24 个唯一构建及实际文件的大小、SHA-256；任何缺项均失败。从 Actions 下载后，先为所选 `.sfx` 执行 `chmod +x` 再打包。Windows x64 的 `.sfx` 是 PE 可执行文件，组合 Phar 后输出文件使用 `.exe` 后缀。
+构建脚本写入独立元数据和 `SHA256SUMS`，并执行版本、扩展、单 PDO 集合和 ODBC 动态依赖校验；workflow 继续验证 Phar 打包与 Hyperf。合并 artifact 保留 PHP 版本目录，汇总元数据的 `asset_path` 和根目录 `SHA256SUMS` 使用相对路径，避免两条 PHP 线同名覆盖。汇总必须验证全部 20 个唯一构建及实际文件的大小、SHA-256；任何缺项均失败。从 Actions 下载后，先为所选 `.sfx` 执行 `chmod +x` 再打包。Windows x64 的 `.sfx` 是 PE 可执行文件，组合 Phar 后输出文件使用 `.exe` 后缀。
 
 把应用 Phar 打包为可直接执行文件：
 

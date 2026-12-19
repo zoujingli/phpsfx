@@ -121,7 +121,7 @@ Windows 不加入 Linux ODBC 的 `libodbc.so.2` 动态依赖合同，也不构�
 
 ## micro.sfx 同步 Swoole 6.3.2
 
-本地脚本与 Actions 默认使用 [Swoole v6.3.2](https://github.com/swoole/swoole-src/releases/tag/v6.3.2)，构建时核对提交 `864072a0e8fa8d703a1bbd23a1f05402bf433229`。PHP 保持 `8.4.27`、`8.5.12`，static-php-cli 保持 `956fa13e7c390e3127cc0343215c00491f13a835`。每条 PHP 线仍为 12 个单 PDO 运行时，Phar 和 INI 拼接格式不变。
+本地脚本与 Actions 默认使用 [Swoole v6.3.2](https://github.com/swoole/swoole-src/releases/tag/v6.3.2)，构建时核对提交 `864072a0e8fa8d703a1bbd23a1f05402bf433229`。PHP 保持 `8.4.27`、`8.5.12`，static-php-cli 保持 `956fa13e7c390e3127cc0343215c00491f13a835`。从本版起 macOS 仅保留 ARM64，每条 PHP 线构建 10 个单 PDO 运行时，Phar 和 INI 拼接格式不变。历史 Intel 产物仍可从 `micro-v6.3.1.0` 获取。
 
 Unix 沿用 `spc-swoole-631-unix.patch`，修正构建器的过时参数和 `--disable-iouring` 前导空格。Windows 上游已补齐 IOCP 所需的 Zend 头文件，且要求检测两种 Zstd 库名。6.3.2 补丁移除该强制检测，6.3.1 保留原有适配；两版共用禁用 Zstd 宏、按包开启 mysqlnd 及非 ZTS 文件状态查询的修复。
 
