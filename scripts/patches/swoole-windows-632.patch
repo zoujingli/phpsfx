@@ -1,0 +1,7 @@
+--- a/config.w32
++++ b/config.w32
+@@ -353,4 +353,1 @@
+-	if (!CHECK_LIB("libzstd_a.lib;libzstd.lib", "swoole", null)) {
+-		ERROR("Swoole requires the zstd library");
+-	}
+ 	CHECK_LIB("brotlienc.lib", "swoole", null);

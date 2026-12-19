@@ -472,7 +472,7 @@ if [[ "${DB_VARIANT}" == odbc && "${PLATFORM}" == linux-* && "${MICRO_DYNAMIC_OD
 fi
 
 patch_dynamic_odbc_builder
-if [[ "${PLATFORM}" != windows-* && "${SWOOLE_SRC_REF}" == v6.3.1 ]]; then
+if [[ "${PLATFORM}" != windows-* && "${SWOOLE_SRC_REF}" =~ ^v6\.3\.[12]$ ]]; then
   git -C "${SPC_DIR}" apply "${ROOT_DIR}/scripts/patches/spc-swoole-631-unix.patch"
 fi
 patch_windows_swoole_dependencies
@@ -524,11 +524,22 @@ if [[ "${PLATFORM}" == windows-x64 && -n "${php_zip_sha:-}" ]]; then
 fi
 SWOOLE_CHECKOUT="${DOWNLOAD_PATH:-${SPC_DIR}/downloads}/swoole"
 SWOOLE_COMMIT=$(git -C "${SWOOLE_CHECKOUT}" rev-parse HEAD)
-if [[ "${SWOOLE_SRC_REF}" == v6.3.1 && "${SWOOLE_COMMIT}" != 16a1cec6f3f76f36af59e3d7c2bb0b2631a42a5c ]]; then
+case "${SWOOLE_SRC_REF}" in
+  v6.3.1) expected_commit=16a1cec6f3f76f36af59e3d7c2bb0b2631a42a5c ;;
+  v6.3.2) expected_commit=864072a0e8fa8d703a1bbd23a1f05402bf433229 ;;
+  *) expected_commit= ;;
+esac
+if [[ -n "${expected_commit}" && "${SWOOLE_COMMIT}" != "${expected_commit}" ]]; then
   echo "Unexpected ${SWOOLE_SRC_REF} commit: ${SWOOLE_COMMIT}" >&2
   exit 1
 fi
 if [[ "${PLATFORM}" == windows-* ]]; then
+  # 6.3.2 checks both Zstd library names and already includes zend_portability.h.
+  case "${SWOOLE_SRC_REF}" in
+    v6.3.2) windows_patch=swoole-windows-632.patch ;;
+    *) windows_patch=swoole-windows-631.patch ;;
+  esac
+  git -C "${SWOOLE_CHECKOUT}" apply "${ROOT_DIR}/scripts/patches/${windows_patch}"
   git -C "${SWOOLE_CHECKOUT}" apply "${ROOT_DIR}/scripts/patches/swoole-windows-micro.patch"
   micro_checkout="${DOWNLOAD_PATH:-${SPC_DIR}/downloads}/micro"
   micro_ref=fb6d497b6f4cf138ee3851a30c905d64b7b19aed

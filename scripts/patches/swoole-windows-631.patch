@@ -1,0 +1,13 @@
+--- a/config.w32
++++ b/config.w32
+@@ -347,2 +347,1 @@
+-	CHECK_LIB("libzstd.lib", "swoole", null);
+ 	CHECK_LIB("brotlienc.lib", "swoole", null);
+--- a/src/coroutine/iocp.cc
++++ b/src/coroutine/iocp.cc
+@@ -25,4 +25,5 @@
+ #ifdef realpath
+ #undef realpath
+ #endif
++#include "Zend/zend_portability.h"
+ #include "win32/ioutil.h"
