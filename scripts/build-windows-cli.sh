@@ -4,7 +4,7 @@ set -Eeuo pipefail
 ROOT_DIR=$(cd "$(dirname "$0")/.." && pwd)
 [[ "$(uname -s)" == MINGW* ]] || { echo 'Run on a native Windows x64 MSVC runner with Git Bash' >&2; exit 2; }
 export PHPSFX_DB_VARIANT=sqlite-mysql-pgsql PHPSFX_SWOOLE_ODBC=0
-: "${PHPSFX_SWOOLE_SRC_REF:=v6.3.2}"
+: "${PHPSFX_SWOOLE_SRC_REF:=v6.3.3}"
 # shellcheck source=scripts/profiles/hyperfadmin-slim.env
 source "$ROOT_DIR/scripts/profiles/hyperfadmin-slim.env"
 # shellcheck source=scripts/windows-builder-setup.sh
@@ -12,10 +12,10 @@ source "$ROOT_DIR/scripts/windows-builder-setup.sh"
 SPC_DIR="$ROOT_DIR/.build/static-php-cli"
 cli_source="$ROOT_DIR/.build/cli-baseline"
 spc_commit=956fa13e7c390e3127cc0343215c00491f13a835
-swoole_commit=864072a0e8fa8d703a1bbd23a1f05402bf433229
+swoole_commit=8c4f6ce25a7c853f6f2e6a4b97b5baff56f127bd
 [[ "$(git -C "$SPC_DIR" rev-parse HEAD)" == "$spc_commit" ]]
 [[ "$(git -C "$cli_source" rev-parse HEAD)" == "$PHPSFX_SWOOLE_CLI_REF" ]]
-[[ "$PHPSFX_SWOOLE_SRC_REF" == v6.3.2 ]]
+[[ "$PHPSFX_SWOOLE_SRC_REF" == v6.3.3 ]]
 case "$PHPSFX_PHP_FULL_VERSION" in
   8.4.27) php_sha=9d391e09d620dcbb9ef57bb91a3741d4888209cef8456403b82c62deb2e2481a ;;
   8.5.12) php_sha=73daa6bb7af0c13aea888876fc44c6222afecc37d3e566d2302b33cf62b542b9 ;;

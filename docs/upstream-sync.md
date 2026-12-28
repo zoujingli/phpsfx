@@ -103,6 +103,16 @@ Swoole 6.3.2 的 Windows `config.w32` 改为同时检测 `libzstd_a.lib;libzstd.
 
 本次变更只更新构建默认值、Windows 适配、发行矩阵 fixture 和使用文档，不在本地重复构建完整 24/26 个跨平台二进制。完成前至少执行 shell 语法、资产核验单测、发行配置兼容测试、workflow 静态检查和 `git diff --check`；完整构建、发布资产和公开下载链接以新 tag 的 GitHub Actions 及发布后分页 API 核验为准。ODBC、外部 MySQL/PostgreSQL/厂商数据库连接不在本轮验收范围。
 
+## v6.3.3.0 同步 Swoole 6.3.3
+
+2026-12-25 核对官方发布：Swoole `v6.3.3` 已正式发布，对应 commit `8c4f6ce25a7c853f6f2e6a4b97b5baff56f127bd`；源码 codeload 归档 SHA-256 为 `c04c4f5685d7bbeb99408af43d0cb773243e8be1edfa681b3ef3176ee71a1308`。PHP 两条版本线继续固定为 `8.4.27` 和 `8.5.12`，官方 CLI 构建基线继续固定为 `e891b2b38720c5879c9a2c7894384b9af7228de0`。
+
+本版优先同步安全与稳定性修复。静态文件路径段校验、HTTP 请求字段 CR/LF/NUL 拦截、DTLS 握手 Cookie 校验、TLS 主机名校验和 multipart 上传边界限制直接覆盖 HTTP 服务入口。HTTP/2、WebSocket、协程取消清理、Socket 超时错误、io_uring、Windows IOCP、AArch64 CRC32C 以及 PostgreSQL/SQLite 边界行为也有修复。默认启用 Swiss Table，Channel 等待队列移除降为 O(1)，事件注册和对象池路径减少重复分配。
+
+构建适配只更新版本默认值和 Windows 源码提交。上游 `config.w32` 新增 `src\\protocol\\static_handler.cc`，现有 `swoole-windows-micro.patch` 对 v6.3.3 源码通过 `git apply --check`，继续保留 mysqlnd gating、非 ZTS `lstat` 适配和 zstd 检测裁剪。达梦 ODBC 没有列入本版官方数据库修复，仍需通过独立的官方驱动、事务、字符集和并发验收确认。
+
+本地目标版本调整为 `v6.3.3.0`，两个维护分支分别同步 `swoole-cli` 和 `micro.sfx`。在完整跨平台 CI 完成前，不移动或覆盖已发布的 `v6.3.2.0` tag/Release，也不把新版本标记为已发布。最终验收需要覆盖双 PHP、Linux x64/ARM64、macOS ARM64、Windows x64、SFX/Phar、Hyperf smoke、ODBC 动态依赖和 `build-meta.json`/`SHA256SUMS`。
+
 ## 当前本地适配
 
 1. `scripts/build-swoole-cli.sh` 按 `PHPSFX_PHP_VERSION` 将基线的 `sapi/PHP-VERSION.conf` 切换为 `8.4.27` 或 `8.5.12`，调用基线的 `sync-source-code.php`，并确认 `main/php_version.h` 报告精确版本。同一版本线的 patch 更新也必须同步，不能只比较 `8.4` / `8.5` 前缀。
@@ -110,8 +120,8 @@ Swoole 6.3.2 的 Windows `config.w32` 改为同时检测 `libzstd_a.lib;libzstd.
 3. 构建阶段按组合写入本仓库的 `pdo_sqlite` 和/或 `pdo_pgsql` builder。`pdo_pgsql` 依赖本地精简的 `sapi/src/builder/library/pgsql.php` 生成 `libpq`，通过 `LIBPQ_CFLAGS` / `LIBPQ_LIBS` 配置 PHP 的 `--with-pdo-pgsql`。
 4. Profile 根据数据库组合选择 `pdo_mysql`、`pdo_pgsql`、`pdo_sqlite`，不启用 `mysqli`、原生 `pgsql`、`SQLite3` 或 Swoole SQLite hook。
 5. Swoole builder 保留 server、coroutine、curl hook、mysqlnd、DNS 和 ODBC 能力；ODBC 版的 unixODBC 动态链接和 configure probe 修补仍由当前仓库维护。
-6. phpredis 固定为 6.3.0（PHP 8.5 的 smart-string 头文件已从 `ext/standard` 移至 Zend）。仅 PHP 8.5 构建移除旧 OPcache 注册/stub、补入 lexbor/uri，8.4 保留基线注册方式。Swoole 6.2.5 和新 CLI 基线已包含睡眠函数及 libiconv URL 修复，本地不再重复应用。
-7. `scripts/validate-swoole-cli.sh` 强制检查目标 PHP 精确版本、Swoole 6.2.5、所选 PDO driver 集合（含未选驱动缺席）、含 SQLite 包的 PDO SQLite 本地读写，以及禁止扩展集合；显式指定旧源码 ref 时按该版本验证。
+6. phpredis 固定为 6.3.0（PHP 8.5 的 smart-string 头文件已从 `ext/standard` 移至 Zend）。仅 PHP 8.5 构建移除旧 OPcache 注册/stub、补入 lexbor/uri，8.4 保留基线注册方式。Swoole 6.3.3 和新 CLI 基线已包含睡眠函数及 libiconv URL 修复，本地不再重复应用。
+7. `scripts/validate-swoole-cli.sh` 强制检查目标 PHP 精确版本、Swoole 6.3.3、所选 PDO driver 集合（含未选驱动缺席）、含 SQLite 包的 PDO SQLite 本地读写，以及禁止扩展集合；显式指定旧源码 ref 时按该版本验证。
 
 ## v6.3.1.0 同步 Swoole 6.3.1、增加 Windows x64
 
