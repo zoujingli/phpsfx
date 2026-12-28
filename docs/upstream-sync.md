@@ -119,6 +119,18 @@ PHP 8.5 Linux x64 MySQL 代表包为 `35,972,872` bytes，日志中 `errors` 为
 
 Windows 不加入 Linux ODBC 的 `libodbc.so.2` 动态依赖合同，也不构建 ODBC 变体。当前 pinned static-php-cli 没有可用的 Windows `libcares` builder，Windows micro 构建移除该可选 Swoole DNS 依赖，使用系统解析，Linux/macOS 的 c-ares 配置不变。workflow 优先使用 Windows 系统 tar，避免 Git Bash 的 MinGW tar 临时目录问题，并在 static-php-cli checkout 内统一归档路径分隔符。验证脚本在 Windows runner 上将 micro 探针和 Phar smoke 输出为 `.exe` 后执行，继续覆盖 PHP/Swoole、PDO、Phar 资源、INI 注入和 Hyperf 3.2 健康检查。由于 static-php-cli 的 `doctor` 在 Git Bash 下可能误判 Visual Studio 不存在，Windows workflow 跳过该提示性检查，实际 MSVC 构建仍由后续构建步骤验证。完整结果以新 workflow 运行记录为准，当前 `micro-v6.2.5.2` 和正式 `swoole-cli` 发布不变。
 
+## micro.sfx 同步 Swoole 6.3.3
+
+2026-12-25 核对官方发布：Swoole [v6.3.3](https://github.com/swoole/swoole-src/releases/tag/v6.3.3) 已正式发布，对应 commit `8c4f6ce25a7c853f6f2e6a4b97b5baff56f127bd`；源码 codeload 归档 SHA-256 为 `c04c4f5685d7bbeb99408af43d0cb773243e8be1edfa681b3ef3176ee71a1308`。PHP 继续固定为 `8.4.27`、`8.5.12`，static-php-cli 继续固定为 `956fa13e7c390e3127cc0343215c00491f13a835`。
+
+本版优先吸收 HTTP 与 TLS 安全边界修复，包括静态路径段校验、HTTP 请求字段 CR/LF/NUL 拦截、DTLS 握手 Cookie 校验、TLS 主机名校验和 multipart 上传边界限制；同时包含 HTTP/2、WebSocket、协程/Socket/定时器、Windows IOCP、AArch64 CRC32C 以及 PostgreSQL/SQLite 边界修复。默认 Swiss Table、Channel 等待队列 O(1) 移除和对象池优化属于上游性能改进，仍以 micro 实际矩阵验证为准。
+
+构建脚本新增 v6.3.3 commit 断言，Unix 继续应用 `spc-swoole-631-unix.patch`，Windows 复用 `swoole-windows-632.patch` 与 `swoole-windows-micro.patch`。v6.3.3 的 `config.w32` 对这两份补丁均通过 `git apply --check`，没有引入新的本地补丁。micro workflow、README 和 ADR 默认切换到 v6.3.3；本分支用于实验的 micro.sfx 产物仍只保存 Actions artifact，不创建正式 Release，历史 v6.3.2 记录保留。
+
+本地 macOS ARM64 的 PHP `8.5.12` / MySQL 代表构建已通过，运行时报告 Swoole `6.3.3` 和源码 commit `8c4f6ce25a7c853f6f2e6a4b97b5baff56f127bd`；`build-meta.json`、micro SFX/Phar 打包、`test-micro-packaging.sh` 和 Hyperf 3.2 micro Phar health smoke 均通过。Linux x64/ARM64、Windows x64、ODBC 以及另一条 PHP 线仍以 workflow 矩阵验收为准。
+
+达梦和其他厂商数据库仍不属于 Swoole 上游版本验收范围。ODBC 驱动、DSN、事务、字符集、并发以及生产授权继续按独立运行时文档和真实环境验收。
+
 ## micro.sfx 同步 Swoole 6.3.2
 
 本地脚本与 Actions 默认使用 [Swoole v6.3.2](https://github.com/swoole/swoole-src/releases/tag/v6.3.2)，构建时核对提交 `864072a0e8fa8d703a1bbd23a1f05402bf433229`。PHP 保持 `8.4.27`、`8.5.12`，static-php-cli 保持 `956fa13e7c390e3127cc0343215c00491f13a835`。从本版起 macOS 仅保留 ARM64，每条 PHP 线构建 10 个单 PDO 运行时，Phar 和 INI 拼接格式不变。历史 Intel 产物仍可从 `micro-v6.3.1.0` 获取。

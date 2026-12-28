@@ -4,7 +4,7 @@ set -Eeuo pipefail
 
 ROOT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 # The shared PDO profile has separate defaults for the legacy CLI release.
-: "${PHPSFX_SWOOLE_SRC_REF:=v6.3.2}"
+: "${PHPSFX_SWOOLE_SRC_REF:=v6.3.3}"
 PROFILE_FILE=${PHPSFX_PROFILE_FILE:-"${ROOT_DIR}/scripts/profiles/hyperfadmin-slim.env"}
 if [[ -n "${PROFILE_FILE}" && "${PROFILE_FILE}" != none ]]; then
   [[ "${PROFILE_FILE}" = /* ]] || PROFILE_FILE="${ROOT_DIR}/${PROFILE_FILE}"
@@ -74,7 +74,7 @@ Important environment variables:
   PHPSFX_MICRO_SPC_REF           Pinned static-php-cli commit
   PHPSFX_MICRO_SPC_TARGET       Linux target override (ODBC defaults to glibc 2.17)
   PHPSFX_MICRO_DYNAMIC_ODBC     Use a dynamically linked unixODBC manager on Linux
-  PHPSFX_SWOOLE_SRC_REF          Swoole release tag, default v6.3.2
+  PHPSFX_SWOOLE_SRC_REF          Swoole release tag, default v6.3.3
   PHPSFX_MICRO_SPC_DIR           Per-build static-php-cli checkout directory
   PHPSFX_MICRO_SKIP_DOCTOR      Set to 1 when the host build tools are preinstalled
   PHPSFX_MICRO_PREFER_PREBUILT  Set to 1 to use static-php-cli hosted packages
@@ -472,7 +472,7 @@ if [[ "${DB_VARIANT}" == odbc && "${PLATFORM}" == linux-* && "${MICRO_DYNAMIC_OD
 fi
 
 patch_dynamic_odbc_builder
-if [[ "${PLATFORM}" != windows-* && "${SWOOLE_SRC_REF}" =~ ^v6\.3\.[12]$ ]]; then
+if [[ "${PLATFORM}" != windows-* && "${SWOOLE_SRC_REF}" =~ ^v6\.3\.[123]$ ]]; then
   git -C "${SPC_DIR}" apply "${ROOT_DIR}/scripts/patches/spc-swoole-631-unix.patch"
 fi
 patch_windows_swoole_dependencies
@@ -537,6 +537,7 @@ SWOOLE_COMMIT=$(git -C "${SWOOLE_CHECKOUT}" rev-parse HEAD)
 case "${SWOOLE_SRC_REF}" in
   v6.3.1) expected_commit=16a1cec6f3f76f36af59e3d7c2bb0b2631a42a5c ;;
   v6.3.2) expected_commit=864072a0e8fa8d703a1bbd23a1f05402bf433229 ;;
+  v6.3.3) expected_commit=8c4f6ce25a7c853f6f2e6a4b97b5baff56f127bd ;;
   *) expected_commit= ;;
 esac
 if [[ -n "${expected_commit}" && "${SWOOLE_COMMIT}" != "${expected_commit}" ]]; then
@@ -544,9 +545,9 @@ if [[ -n "${expected_commit}" && "${SWOOLE_COMMIT}" != "${expected_commit}" ]]; 
   exit 1
 fi
 if [[ "${PLATFORM}" == windows-* ]]; then
-  # 6.3.2 checks both Zstd library names and already includes zend_portability.h.
+  # 6.3.2 and 6.3.3 check both Zstd library names and already include zend_portability.h.
   case "${SWOOLE_SRC_REF}" in
-    v6.3.2) windows_patch=swoole-windows-632.patch ;;
+    v6.3.2|v6.3.3) windows_patch=swoole-windows-632.patch ;;
     *) windows_patch=swoole-windows-631.patch ;;
   esac
   git -C "${SWOOLE_CHECKOUT}" apply "${ROOT_DIR}/scripts/patches/${windows_patch}"
