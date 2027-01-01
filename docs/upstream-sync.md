@@ -2,6 +2,19 @@
 
 本仓库把官方 `swoole-cli` 当作构建基线，而不是把发布流程绑定到官方 CLI 标签。所有 PHP 版本适配、扩展选择、builder 覆盖、ODBC 修补和发行元数据都在当前仓库审计。
 
+## v6.3.3.1 同步 PHP 8.4.29 与 8.5.14
+
+PHP 官方在 2026-12-17 发布 PHP 8.4.29 与 8.5.14 安全补丁版本，继续使用 Swoole [v6.3.3](https://github.com/swoole/swoole-src/releases/tag/v6.3.3)，源码 commit `8c4f6ce25a7c853f6f2e6a4b97b5baff56f127bd` 不变。两个分支的构建默认、workflow 输入、Profile、导入元数据和发行校验均切换到新 PHP patch 版本。
+
+Windows 构建使用 PHP 官方 source ZIP，并在构建脚本中固定校验值：
+
+| 输入 | 官方下载 | SHA-256 |
+| --- | --- | --- |
+| PHP 8.4.29 | [`php-8.4.29-src.zip`](https://downloads.php.net/~windows/releases/archives/php-8.4.29-src.zip) | `7a7275c585699bd39ec675af7dda0f00edcc6a71f777ba21a69825186158c974` |
+| PHP 8.5.14 | [`php-8.5.14-src.zip`](https://downloads.php.net/~windows/releases/archives/php-8.5.14-src.zip) | `5a742d5e97a49b2f8bf72c89583c283cc13dcb86f2a0ce42a716501cea82dd2d` |
+
+此次同步不切换 PHP 8.6，原因是 Swoole 官方支持矩阵当前只列出 v6.3.x 支持 PHP 8.2–8.5。新发布版本采用 `v6.3.3.1` 与 `micro-v6.3.3.1`，保留 `v6.3.3.0` 及其资产不变。两个分支的完整 Actions 和正式 Release 结果在推送后补录。
+
 ## v6.2.3.0 基线
 
 | 输入 | 固定值 | 用途 |
@@ -145,7 +158,7 @@ Unix 沿用 `spc-swoole-631-unix.patch`，修正构建器的过时参数和 `--d
 
 Windows x64 可以用 `Swoole\Coroutine\Http\Server` 提供单进程 HTTP 服务，支持 Winsock 协程套接字、定时器和协程客户端。经典 `Swoole\Http\Server`、`Swoole\Process`、`Swoole\Process\Pool` 和 `Swoole\Table` 依赖的注册路径在 Windows 关闭。仓库的 Hyperf 3.2 fixture 在 Windows 使用 `Hyperf\Server\CoroutineServer` 与显式路由，在 Linux 和 macOS 使用 `SWOOLE_BASE`。依赖经典 Server、task worker 或进程池的 dmskc2 部署仍需 Unix 环境。[Windows 能力表](https://github.com/swoole/swoole-src/blob/16a1cec6f3f76f36af59e3d7c2bb0b2631a42a5c/docs/windows-native-support.md) · [扩展注册实现](https://github.com/swoole/swoole-src/blob/16a1cec6f3f76f36af59e3d7c2bb0b2631a42a5c/ext-src/php_swoole.cc) · [本仓库 Hyperf 配置](../tests/hyperf-smoke/config/autoload/server.php)
 
-上游 `config.w32` 通过 `PHP_SWOOLE_SHARED` 选择扩展链接方式，按 PHP 版本选择源码。它启用 OpenSSL、zlib、Brotli、Zstd 和 nghttp2，并用 `PHP_MYSQLND` 决定 MySQL 协程支持。上游 Windows 测试以 PHP 8.4 TS 加载扩展 DLL；本仓库的 PHP 8.4.27、8.5.12 各需在原生 Windows runner 上单独验收静态 micro 的 MySQL 和 PostgreSQL 产物。[Windows 构建配置](https://github.com/swoole/swoole-src/blob/16a1cec6f3f76f36af59e3d7c2bb0b2631a42a5c/config.w32) · [上游 Windows 测试矩阵](https://github.com/swoole/swoole-src/blob/16a1cec6f3f76f36af59e3d7c2bb0b2631a42a5c/.github/workflows/windows.yml)
+上游 `config.w32` 通过 `PHP_SWOOLE_SHARED` 选择扩展链接方式，按 PHP 版本选择源码。它启用 OpenSSL、zlib、Brotli、Zstd 和 nghttp2，并用 `PHP_MYSQLND` 决定 MySQL 协程支持。上游 Windows 测试以 PHP 8.4 TS 加载扩展 DLL；本仓库的 PHP 8.4.29、8.5.14 各需在原生 Windows runner 上单独验收静态 micro 的 MySQL 和 PostgreSQL 产物。[Windows 构建配置](https://github.com/swoole/swoole-src/blob/16a1cec6f3f76f36af59e3d7c2bb0b2631a42a5c/config.w32) · [上游 Windows 测试矩阵](https://github.com/swoole/swoole-src/blob/16a1cec6f3f76f36af59e3d7c2bb0b2631a42a5c/.github/workflows/windows.yml)
 
 本仓库的 Windows 构建保留静态 OpenSSL、Brotli、nghttp2、原生 cURL hook，使用系统 DNS，省去构建器没有提供的 Zstd。PostgreSQL 包改用 vcpkg 的 `x64-windows-static` libpq，并保留 TLS。构建器原有 EDB `libpq.lib` 引用 `libpq.dll`。CI 从只含系统目录的 PATH 启动探针，再对打包后的 Hyperf Phar 请求 `/health`。四个 Windows 二进制的验收以对应作业结果为准。
 
@@ -155,13 +168,13 @@ Windows 使用 phpmicro 提交 `fb6d497b6f4cf138ee3851a30c905d64b7b19aed`。从�
 
 ## 当前本地适配
 
-1. `scripts/build-swoole-cli.sh` 按 `PHPSFX_PHP_VERSION` 将基线的 `sapi/PHP-VERSION.conf` 切换为 `8.4.27` 或 `8.5.12`，调用基线的 `sync-source-code.php`，并确认 `main/php_version.h` 报告精确版本。同一版本线的 patch 更新也必须同步，不能只比较 `8.4` / `8.5` 前缀。
+1. `scripts/build-swoole-cli.sh` 按 `PHPSFX_PHP_VERSION` 将基线的 `sapi/PHP-VERSION.conf` 切换为 `8.4.29` 或 `8.5.14`，调用基线的 `sync-source-code.php`，并确认 `main/php_version.h` 报告精确版本。同一版本线的 patch 更新也必须同步，不能只比较 `8.4` / `8.5` 前缀。
 2. PHP 同步后，仅对选中的 PDO 驱动从对应 PHP release 源码补入 `ext/pdo_sqlite` 和/或 `ext/pdo_pgsql`。上游同步脚本没有把 `pdo_pgsql` 列入固定扩展清单，因此该步骤由本仓库显式维护。
 3. 构建阶段按组合写入本仓库的 `pdo_sqlite` 和/或 `pdo_pgsql` builder。`pdo_pgsql` 依赖本地精简的 `sapi/src/builder/library/pgsql.php` 生成 `libpq`，通过 `LIBPQ_CFLAGS` / `LIBPQ_LIBS` 配置 PHP 的 `--with-pdo-pgsql`。
 4. Profile 根据数据库组合选择 `pdo_mysql`、`pdo_pgsql`、`pdo_sqlite`，不启用 `mysqli`、原生 `pgsql`、`SQLite3` 或 Swoole SQLite hook。
 5. Swoole builder 保留 server、coroutine、curl hook、mysqlnd、DNS 和 ODBC 能力；ODBC 版的 unixODBC 动态链接和 configure probe 修补仍由当前仓库维护。
-6. phpredis 固定为 6.3.0（PHP 8.5 的 smart-string 头文件已从 `ext/standard` 移至 Zend）。仅 PHP 8.5 构建移除旧 OPcache 注册/stub、补入 lexbor/uri，8.4 保留基线注册方式。Swoole 6.2.5 和新 CLI 基线已包含睡眠函数及 libiconv URL 修复，本地不再重复应用。
-7. `scripts/validate-swoole-cli.sh` 强制检查目标 PHP 精确版本、Swoole 6.2.5、所选 PDO driver 集合（含未选驱动缺席）、含 SQLite 包的 PDO SQLite 本地读写，以及禁止扩展集合；显式指定旧源码 ref 时按该版本验证。
+6. phpredis 固定为 6.3.0（PHP 8.5 的 smart-string 头文件已从 `ext/standard` 移至 Zend）。仅 PHP 8.5 构建移除旧 OPcache 注册/stub、补入 lexbor/uri，8.4 保留基线注册方式。Swoole 6.3.3 和新 CLI 基线已包含睡眠函数及 libiconv URL 修复，本地不再重复应用。
+7. `scripts/validate-swoole-cli.sh` 强制检查目标 PHP 精确版本、Swoole 6.3.3、所选 PDO driver 集合（含未选驱动缺席）、含 SQLite 包的 PDO SQLite 本地读写，以及禁止扩展集合；显式指定旧源码 ref 时按该版本验证。
 
 ## 参考官方更新的流程
 

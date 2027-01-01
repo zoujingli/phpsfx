@@ -111,7 +111,7 @@ command -v git make tar readelf
 test -f scripts/profiles/hyperfadmin-odbc.env
 ```
 
-默认目标为 PHP 8.5.12；设置 `PHPSFX_PHP_VERSION=8.4` 后目标为 8.4.27。CI 使用与目标版本线一致的系统 PHP；unixODBC 头文件默认必须位于 `/usr/include/sql.h` 和 `/usr/include/sqlext.h`。如果开发包安装在其它前缀，可通过 `PHPSFX_SWOOLE_ODBC_PREFIX` 指定绝对路径。
+默认目标为 PHP 8.5.14；设置 `PHPSFX_PHP_VERSION=8.4` 后目标为 8.4.29。CI 使用与目标版本线一致的系统 PHP；unixODBC 头文件默认必须位于 `/usr/include/sql.h` 和 `/usr/include/sqlext.h`。如果开发包安装在其它前缀，可通过 `PHPSFX_SWOOLE_ODBC_PREFIX` 指定绝对路径。
 
 x86_64 构建机执行：
 

@@ -28,6 +28,13 @@ RELEASE_PACKAGES = (
 )
 
 
+def default_php_full_versions(version: str) -> dict[str, str]:
+    """Return the PHP inputs for the current release while preserving history."""
+    if version.startswith(("v6.2.3", "v6.2.4", "v6.2.5")):
+        return {"8.4": "8.4.27", "8.5": "8.5.12"}
+    return {"8.4": "8.4.29", "8.5": "8.5.14"}
+
+
 def sha256(path: Path) -> str:
     digest = hashlib.sha256()
     with path.open("rb") as stream:
@@ -62,9 +69,10 @@ def expected_assets(dist: Path, version: str, php_versions: tuple[str, ...] | No
     assert {(item["php_version"], item["variant"]) for item in summary["platforms"]} == identities
     assert summary["cli_versions"] == [version]
     assert summary["database_variants"] == sorted({p[1] for p in packages})
+    default_versions = default_php_full_versions(version)
     full_versions = {
-        "8.4": os.getenv("PHPSFX_PHP84_FULL_VERSION") or "8.4.27",
-        "8.5": os.getenv("PHPSFX_PHP85_FULL_VERSION") or "8.5.12",
+        "8.4": os.getenv("PHPSFX_PHP84_FULL_VERSION") or default_versions["8.4"],
+        "8.5": os.getenv("PHPSFX_PHP85_FULL_VERSION") or default_versions["8.5"],
     }
     # v6.2.3.2 predates the dual-PHP security rebuild and keeps its original inputs.
     if version == "v6.2.3.2":

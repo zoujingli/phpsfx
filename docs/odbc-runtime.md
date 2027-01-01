@@ -8,7 +8,7 @@
 - `swoole-cli-php8.5-linux-a64-odbc`
 - `swoole-cli-php8.5-macos-a64-odbc`
 
-从 `v6.2.3.3` 起同时发布 PHP 8.4.27 和 8.5.12；从 `v6.2.3.4` 起收敛为三个平台、四种用途，上面的 PHP 8.5 文件均有对应的 `php8.4` 版本。下载脚本默认 8.5，设置 `PHPSFX_PHP_VERSION=8.4` 可选择 8.4。所有构建元数据按 `php_version + variant` 汇总到 `build-meta.json`；24 个二进制加元数据、`SHA256SUMS` 共 26 个资产。
+从 `v6.2.3.3` 起同时发布 PHP 8.4.27 和 8.5.12，当前版本线已更新为 PHP 8.4.29 和 8.5.14；从 `v6.2.3.4` 起收敛为三个平台、四种用途，上面的 PHP 8.5 文件均有对应的 `php8.4` 版本。下载脚本默认 8.5，设置 `PHPSFX_PHP_VERSION=8.4` 可选择 8.4。所有构建元数据按 `php_version + variant` 汇总到 `build-meta.json`；24 个二进制加元数据、`SHA256SUMS` 共 26 个资产。
 
 不使用 ODBC 时请选择 `-mysql` 或 `-pgsql` 线上包。`-odbc` 线上包的 PDO 驱动集合严格为 `odbc`，不含 `pdo_mysql`、`pdo_pgsql`、`pdo_sqlite`、libpq 或 SQLite 客户端库。从 `v6.2.3.5` 起，开发包统一命名为 `sqlite-mysql-pgsql`：Linux 包含 SQLite、MySQL、PostgreSQL、ODBC 四种 PDO 驱动，macOS 只包含前三种且不依赖 unixODBC。所有包均不加载 PHP `mysqli`、原生 `pgsql` 或 `SQLite3` 扩展；MySQL、PostgreSQL 线上包启动不依赖 unixODBC。
 

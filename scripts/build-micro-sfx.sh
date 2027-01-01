@@ -16,8 +16,8 @@ fi
 PLATFORM=${1:-${PHPSFX_PLATFORM:-}}
 PHP_VERSION=${PHPSFX_PHP_VERSION:-8.5}
 case "${PHP_VERSION}" in
-  8.4) PHP_FULL_VERSION=${PHPSFX_PHP_FULL_VERSION:-8.4.27} ;;
-  8.5) PHP_FULL_VERSION=${PHPSFX_PHP_FULL_VERSION:-8.5.12} ;;
+  8.4) PHP_FULL_VERSION=${PHPSFX_PHP_FULL_VERSION:-8.4.29} ;;
+  8.5) PHP_FULL_VERSION=${PHPSFX_PHP_FULL_VERSION:-8.5.14} ;;
   *) echo "Unsupported PHPSFX_PHP_VERSION: ${PHP_VERSION}" >&2; exit 2 ;;
 esac
 
@@ -68,7 +68,7 @@ Platforms:
 
 Important environment variables:
   PHPSFX_PHP_VERSION             PHP version line, 8.4 or 8.5
-  PHPSFX_PHP_FULL_VERSION        Exact PHP version, 8.4.27 or 8.5.12
+  PHPSFX_PHP_FULL_VERSION        Exact PHP version, 8.4.29 or 8.5.14
   PHPSFX_DB_VARIANT              mysql, pgsql or odbc (no mixed development variant)
   PHPSFX_PROFILE_FILE            Current phpsfx profile file
   PHPSFX_MICRO_SPC_REF           Pinned static-php-cli commit
@@ -512,8 +512,8 @@ DOWNLOAD_ARGS=(
 )
 if [[ "${PLATFORM}" == windows-x64 ]]; then
   case "${PHP_FULL_VERSION}" in
-    8.4.27) php_zip_sha=9d391e09d620dcbb9ef57bb91a3741d4888209cef8456403b82c62deb2e2481a ;;
-    8.5.12) php_zip_sha=73daa6bb7af0c13aea888876fc44c6222afecc37d3e566d2302b33cf62b542b9 ;;
+    8.4.29) php_zip_sha=7a7275c585699bd39ec675af7dda0f00edcc6a71f777ba21a69825186158c974 ;;
+    8.5.14) php_zip_sha=5a742d5e97a49b2f8bf72c89583c283cc13dcb86f2a0ce42a716501cea82dd2d ;;
     *) php_zip_sha= ;;
   esac
   if [[ -n "${php_zip_sha}" ]]; then

@@ -19,12 +19,12 @@ on:
       php84_full_version:
         description: Exact PHP 8.4 version
         required: true
-        default: 8.4.27
+        default: 8.4.29
         type: string
       php85_full_version:
         description: Exact PHP 8.5 version
         required: true
-        default: 8.5.12
+        default: 8.5.14
         type: string
 
 permissions:
@@ -162,7 +162,7 @@ jobs:
     env:
       PHPSFX_PLATFORM: ${{ matrix.platform }}
       PHPSFX_PHP_VERSION: ${{ matrix.php }}
-      PHPSFX_PHP_FULL_VERSION: ${{ matrix.php == '8.4' && (inputs.php84_full_version || '8.4.27') || (inputs.php85_full_version || '8.5.12') }}
+      PHPSFX_PHP_FULL_VERSION: ${{ matrix.php == '8.4' && (inputs.php84_full_version || '8.4.29') || (inputs.php85_full_version || '8.5.14') }}
       PHPSFX_DB_VARIANT: ${{ matrix.database }}
       PHPSFX_SWOOLE_ODBC: ${{ matrix.odbc }}
       PHPSFX_PROFILE_FILE: ${{ matrix.profile }}

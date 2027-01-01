@@ -2,7 +2,7 @@
 
 这是 `micro.sfx` 远程分支的独立实验说明。目标是用 PHP micro SAPI 承载当前 dmskc2 所需的 Swoole、PDO、Redis、Phar 和基础 PHP 能力，再把应用 Phar 追加为可直接执行的单文件程序。实验链与正式 `swoole-cli` 发行链并行，现有 Swoole CLI 分支、tag、Release 和生产部署文件保持不变。
 
-当前实验固定 PHP `8.4.27`、`8.5.12` 和 Swoole [6.3.3](docs/upstream-sync.md#microsfx-同步-swoole-633)。每条 PHP 线构建 Linux x64/ARM64 的 MySQL、PostgreSQL、ODBC 包，以及 macOS ARM64 和原生 Windows x64 的 MySQL、PostgreSQL 包。每包只启用对应的 PDO 驱动，保留 OPcache，默认关闭 JIT。两条线共 20 个运行时，另加 `build-meta.json` 和 `SHA256SUMS`，发布时共 22 个资产。
+当前实验固定 PHP `8.4.29`、`8.5.14` 和 Swoole [6.3.3](docs/upstream-sync.md#microsfx-同步-swoole-633)。每条 PHP 线构建 Linux x64/ARM64 的 MySQL、PostgreSQL、ODBC 包，以及 macOS ARM64 和原生 Windows x64 的 MySQL、PostgreSQL 包。每包只启用对应的 PDO 驱动，保留 OPcache，默认关闭 JIT。两条线共 20 个运行时，另加 `build-meta.json` 和 `SHA256SUMS`，发布时共 22 个资产。
 
 Windows 使用 IOCP 和单进程 `Swoole\Coroutine\Http\Server`。Hyperf 3.2 的健康检查使用 `Hyperf\Server\CoroutineServer`。依赖经典 Server、task worker、`Process\Pool` 或 `Table` 的 dmskc2 服务仍需 Linux。Windows 构建示例（在 Git Bash 中执行）：
 
@@ -34,7 +34,7 @@ swoole-cli + payload.php|app.phar + pack('J', payloadSize)
 
 ## Release 产物
 
-PHP 8.4.27 和 8.5.12 均覆盖 `linux-x64`、`linux-a64`、`macos-a64`。每个 PHP 版本、平台提供以下四种包：
+PHP 8.4.29 和 8.5.14 均覆盖 `linux-x64`、`linux-a64`、`macos-a64`。每个 PHP 版本、平台提供以下四种包：
 
 | 用途 | 文件名后缀 | Linux PDO 驱动 | macOS PDO 驱动 |
 |------|--------------|----------------|----------------|
@@ -56,7 +56,7 @@ Release 合计 26 个资产，不再逐包上传 JSON。各构建仍在 Actions 
 
 汇总元数据中，`variant` 表示平台和包后缀；唯一构建身份为 `php_version + variant`，`metadata_asset` 统一指向 `build-meta.json`。
 
-当前不发布 Windows 产物。
+当前实验分支也构建原生 Windows x64 产物。
 
 ## 内置扩展与裁剪
 
@@ -100,8 +100,8 @@ GitHub Actions workflow：`.github/workflows/release.yml`。
 示例：
 
 ```bash
-git tag v6.2.5.1
-git push origin swoole-cli v6.2.5.1
+git tag v6.3.3.1
+git push origin swoole-cli v6.3.3.1
 ```
 
 默认上游源码：
@@ -111,7 +111,7 @@ https://github.com/swoole/swoole-cli.git
 https://github.com/swoole/swoole-src.git
 ```
 
-默认基线为官方 `swoole-cli v6.2.5.0` commit `e891b2b38720c5879c9a2c7894384b9af7228de0`，目标为 PHP 8.4.27 / 8.5.12 和 `swoole-src v6.2.5`。SFX 格式和裁剪机制沿用，`-U/--self-update` 随上游删除，更新运行时使用本仓库下载脚本。构建脚本会按目标版本切换基线的 `PHP-VERSION.conf`，同步 PHP 源码并校验最终二进制的精确版本。PHP 8.5 专用的 OPcache、lexbor/uri 补丁仅在 8.5 构建中应用；原睡眠函数兼容和 libiconv 下载 URL 补丁已由上游修复，删除本地重复实现。每次参考官方优化后的变更记录在 [docs/upstream-sync.md](docs/upstream-sync.md)。
+默认基线为官方 `swoole-cli v6.2.5.0` commit `e891b2b38720c5879c9a2c7894384b9af7228de0`，目标为 PHP 8.4.29 / 8.5.14 和 `swoole-src v6.3.3`。SFX 格式和裁剪机制沿用，`-U/--self-update` 随上游删除，更新运行时使用本仓库下载脚本。构建脚本会按目标版本切换基线的 `PHP-VERSION.conf`，同步 PHP 源码并校验最终二进制的精确版本。PHP 8.5 专用的 OPcache、lexbor/uri 补丁仅在 8.5 构建中应用；原睡眠函数兼容和 libiconv 下载 URL 补丁已由上游修复，删除本地重复实现。每次参考官方优化后的变更记录在 [docs/upstream-sync.md](docs/upstream-sync.md)。
 
 ## 本地 / WSL 调试
 
@@ -124,13 +124,13 @@ PHPSFX_PLATFORM=linux-x64 \
 PHPSFX_PROFILE_FILE=scripts/profiles/hyperfadmin-odbc.env \
 PHPSFX_DB_VARIANT=odbc \
 PHPSFX_PHP_VERSION=8.5 \
-PHPSFX_PHP_FULL_VERSION=8.5.12 \
+PHPSFX_PHP_FULL_VERSION=8.5.14 \
 PHPSFX_SWOOLE_CLI_REF=e891b2b38720c5879c9a2c7894384b9af7228de0 \
-PHPSFX_SWOOLE_SRC_REF=v6.2.5 \
+PHPSFX_SWOOLE_SRC_REF=v6.3.3 \
   bash scripts/build-swoole-cli.sh
 ```
 
-构建完成后输出到 `dist/`。本地单次构建默认 PHP 8.5.12；设置 `PHPSFX_PHP_VERSION=8.4` 即使用 8.4.27，手动设置 `PHPSFX_PHP_FULL_VERSION` 时必须与版本线一致。例如：
+构建完成后输出到 `dist/`。本地单次构建默认 PHP 8.5.14；设置 `PHPSFX_PHP_VERSION=8.4` 即使用 8.4.29，手动设置 `PHPSFX_PHP_FULL_VERSION` 时必须与版本线一致。例如：
 
 ```bash
 PHPSFX_PHP_VERSION=8.4 PHPSFX_DB_VARIANT=mysql \
@@ -153,12 +153,12 @@ PHPSFX_DB_VARIANT=sqlite-mysql-pgsql \
   bash scripts/build-swoole-cli.sh macos-a64
 ```
 
-如果本地已经安装了 PHP 8.4.27 或 8.5.12 / Swoole 6.2.5 CLI，可以先导入为标准命名产物，通过 `PHPSFX_PHP_VERSION` 选择相应版本线，用于快速验证下游打包链路。额外的非数据库扩展可在本地调试时允许，但 PDO 驱动仍必须与所选组合完全一致；正式发布仍应使用源码构建的 slim 产物：
+如果本地已经安装了 PHP 8.4.29 或 8.5.14 / Swoole 6.3.3 CLI，可以先导入为标准命名产物，通过 `PHPSFX_PHP_VERSION` 选择相应版本线，用于快速验证下游打包链路。额外的非数据库扩展可在本地调试时允许，但 PDO 驱动仍必须与所选组合完全一致；正式发布仍应使用源码构建的 slim 产物：
 
 ```bash
 PHPSFX_ALLOW_EXTRA_EXTENSIONS=1 \
 PHPSFX_SWOOLE_CLI_REF=e891b2b38720c5879c9a2c7894384b9af7228de0 \
-PHPSFX_SWOOLE_SRC_REF=v6.2.5 \
+PHPSFX_SWOOLE_SRC_REF=v6.3.3 \
   bash scripts/import-swoole-cli.sh linux-x64 /usr/local/bin/php
 ```
 
@@ -262,7 +262,7 @@ bash scripts/test-dameng-odbc.sh \
 
 ```bash
 composer install --working-dir=tests/hyperf-smoke --no-dev
-PHPSFX_EXPECTED_SWOOLE_VERSION=6.2.5 \
+PHPSFX_EXPECTED_SWOOLE_VERSION=6.3.3 \
 PHPSFX_DB_VARIANT=mysql \
   bash scripts/test-hyperf-smoke.sh dist/swoole-cli-php8.5-linux-x64-mysql
 ```
@@ -271,8 +271,8 @@ PHPSFX_DB_VARIANT=mysql \
 
 ```bash
 PHPSFX_EXPECTED_PHP_PREFIX=8.5. \
-PHPSFX_EXPECTED_PHP_VERSION=8.5.12 \
-PHPSFX_EXPECTED_SWOOLE_VERSION=6.2.5 \
+PHPSFX_EXPECTED_PHP_VERSION=8.5.14 \
+PHPSFX_EXPECTED_SWOOLE_VERSION=6.3.3 \
 PHPSFX_EXPECT_SWOOLE_ODBC=1 \
 PHPSFX_REQUIRED_PDO_DRIVERS=sqlite,mysql,pgsql,odbc \
 PHPSFX_REQUIRED_EXTENSIONS=swoole,redis,pdo_mysql,pdo_pgsql,pdo_sqlite,openssl,curl,mbstring,phar,zlib,zip,dom,simplexml,xmlreader,xmlwriter,bz2,gd,opcache \
@@ -410,11 +410,11 @@ git clone --branch micro.sfx --single-branch https://github.com/zoujingli/phpsfx
 cd phpsfx
 ```
 
-构建 macOS ARM64 MySQL 生产代表包（PHP 8.5.12）：
+构建 macOS ARM64 MySQL 生产代表包（PHP 8.5.14）：
 
 ```bash
 PHPSFX_PROFILE_FILE=scripts/profiles/hyperfadmin-slim.env \
-PHPSFX_PHP_VERSION=8.5 PHPSFX_PHP_FULL_VERSION=8.5.12 \
+PHPSFX_PHP_VERSION=8.5 PHPSFX_PHP_FULL_VERSION=8.5.14 \
 PHPSFX_DB_VARIANT=mysql \
 PHPSFX_MICRO_DISABLE_OPCACHE_JIT=1 \
 bash scripts/build-micro-sfx.sh macos-a64
@@ -424,7 +424,7 @@ bash scripts/build-micro-sfx.sh macos-a64
 
 ```bash
 PHPSFX_PROFILE_FILE=scripts/profiles/hyperfadmin-slim.env \
-PHPSFX_PHP_VERSION=8.5 PHPSFX_PHP_FULL_VERSION=8.5.12 \
+PHPSFX_PHP_VERSION=8.5 PHPSFX_PHP_FULL_VERSION=8.5.14 \
 PHPSFX_DB_VARIANT=pgsql \
 PHPSFX_MICRO_DISABLE_OPCACHE_JIT=1 \
 bash scripts/build-micro-sfx.sh macos-a64
@@ -434,7 +434,7 @@ bash scripts/build-micro-sfx.sh macos-a64
 
 ```bash
 PHPSFX_PROFILE_FILE=scripts/profiles/hyperfadmin-slim.env \
-PHPSFX_PHP_VERSION=8.5 PHPSFX_PHP_FULL_VERSION=8.5.12 \
+PHPSFX_PHP_VERSION=8.5 PHPSFX_PHP_FULL_VERSION=8.5.14 \
 PHPSFX_DB_VARIANT=mysql \
 PHPSFX_REQUIRED_PDO_DRIVERS=mysql \
 PHPSFX_MICRO_DISABLE_OPCACHE_JIT=1 \
@@ -445,7 +445,7 @@ Linux x86_64、Linux ARM64 ODBC 代表包必须使用 ODBC Profile，并要求�
 
 ```bash
 PHPSFX_PROFILE_FILE=scripts/profiles/hyperfadmin-odbc.env \
-PHPSFX_PHP_VERSION=8.5 PHPSFX_PHP_FULL_VERSION=8.5.12 \
+PHPSFX_PHP_VERSION=8.5 PHPSFX_PHP_FULL_VERSION=8.5.14 \
 PHPSFX_DB_VARIANT=odbc PHPSFX_SWOOLE_ODBC=1 \
 PHPSFX_MICRO_DISABLE_OPCACHE_JIT=1 \
 bash scripts/build-micro-sfx.sh linux-x64
@@ -483,7 +483,7 @@ chmod +x build/micro-app
 
 `--ini` 可以重复使用，`--ini-file path/to/app.ini` 可以注入多行配置。`app.phar` 必须包含可执行 Phar stub；生成文件的格式是 `micro.sfx + 可选 INI 块 + app.phar`，运行时直接执行 `./build/micro-app`。使用 `micro_get_self_filename()` 或 `phar://` 读取包内只读资源；日志、配置、上传、缓存、数据库文件和其他运行时写入内容放到 Phar 外部。
 
-当前按 CLI OPcache 关闭的配置验收，与 dmskc2 的打包配置一致。macOS ARM64 / PHP 8.4.27 / PostgreSQL 产物实测注入 `opcache.enable_cli=1` 后，最小 Phar 在执行时触发 SIGBUS；同一 Phar 注入 `opcache.enable_cli=0` 正常，根因尚未定位。OPcache 扩展仍保留，使用时应在注入的 INI 中保持 `opcache.enable_cli=0`；其他平台及版本开启 CLI OPcache 的行为未验收。
+当前按 CLI OPcache 关闭的配置验收，与 dmskc2 的打包配置一致。macOS ARM64 / PHP 8.4.29 / PostgreSQL 产物实测注入 `opcache.enable_cli=1` 后，最小 Phar 在执行时触发 SIGBUS；同一 Phar 注入 `opcache.enable_cli=0` 正常，根因尚未定位。OPcache 扩展仍保留，使用时应在注入的 INI 中保持 `opcache.enable_cli=0`；其他平台及版本开启 CLI OPcache 的行为未验收。
 
 构建后可分别运行：
 
