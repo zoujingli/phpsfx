@@ -40,8 +40,8 @@ fi
 
 PHP_VERSION=${PHPSFX_PHP_VERSION:-8.5}
 case "${PHP_VERSION}" in
-  8.4) PHP_FULL_VERSION=${PHPSFX_PHP_FULL_VERSION:-8.4.27} ;;
-  8.5) PHP_FULL_VERSION=${PHPSFX_PHP_FULL_VERSION:-8.5.12} ;;
+  8.4) PHP_FULL_VERSION=${PHPSFX_PHP_FULL_VERSION:-8.4.29} ;;
+  8.5) PHP_FULL_VERSION=${PHPSFX_PHP_FULL_VERSION:-8.5.14} ;;
   *) echo "Unsupported PHPSFX_PHP_VERSION: ${PHP_VERSION}" >&2; exit 2 ;;
 esac
 SWOOLE_CLI_REF=${PHPSFX_SWOOLE_CLI_REF:-e891b2b38720c5879c9a2c7894384b9af7228de0}
@@ -147,7 +147,7 @@ cat > "${DIST_DIR}/${METADATA_ASSET}" <<META
   "metadata_asset": "build-meta.json",
   "profile": "${PROFILE_NAME}",
   "database_variant": "${DB_VARIANT}",
-  "cli_version": "${PHPSFX_RELEASE_VERSION:-v6.3.3.0}",
+  "cli_version": "${PHPSFX_RELEASE_VERSION:-v6.3.3.1}",
   "php_version": "${PHP_VERSION}",
   "php_full_version": "${PHP_FULL_VERSION}",
   "swoole_version": "${SWOOLE_VERSION}",

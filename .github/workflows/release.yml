@@ -9,7 +9,7 @@ on:
       version:
         description: 'Self-maintained swoole-cli release or workflow artifact version'
         required: true
-        default: 'v6.3.3.0'
+        default: 'v6.3.3.1'
         type: string
       publish:
         description: 'Create a GitHub Release after all builds and checks pass'
@@ -30,12 +30,12 @@ on:
       php84_full_version:
         description: 'Exact PHP 8.4 source/runtime version'
         required: true
-        default: '8.4.27'
+        default: '8.4.29'
         type: string
       php85_full_version:
         description: 'Exact PHP 8.5 source/runtime version'
         required: true
-        default: '8.5.12'
+        default: '8.5.14'
         type: string
       swoole_cli_ref:
         description: 'Pinned official swoole-cli baseline commit'
@@ -90,7 +90,7 @@ jobs:
       PHPSFX_PROFILE_FILE: ${{ matrix.package.odbc && (matrix.package.name == 'odbc' || startsWith(matrix.platform.name, 'linux-')) && 'scripts/profiles/hyperfadmin-odbc.env' || 'scripts/profiles/hyperfadmin-slim.env' }}
       PHPSFX_RELEASE_VERSION: ${{ github.event.inputs.version || github.ref_name }}
       PHPSFX_PHP_VERSION: ${{ matrix.php }}
-      PHPSFX_PHP_FULL_VERSION: ${{ github.event.inputs.php_full_version || (matrix.php == '8.4' && (github.event.inputs.php84_full_version || '8.4.27')) || github.event.inputs.php85_full_version || '8.5.12' }}
+      PHPSFX_PHP_FULL_VERSION: ${{ github.event.inputs.php_full_version || (matrix.php == '8.4' && (github.event.inputs.php84_full_version || '8.4.29')) || github.event.inputs.php85_full_version || '8.5.14' }}
       PHPSFX_SWOOLE_CLI_REF: ${{ github.event.inputs.swoole_cli_ref || 'e891b2b38720c5879c9a2c7894384b9af7228de0' }}
       PHPSFX_SWOOLE_SRC_REF: ${{ github.event.inputs.swoole_src_ref || 'v6.3.3' }}
       PHPSFX_DIST_DIR: ${{ github.workspace }}/dist/${{ format('php{0}-{1}-{2}', matrix.php, matrix.platform.name, matrix.package.name) }}
@@ -265,8 +265,8 @@ jobs:
     env:
       PHPSFX_RELEASE_VERSION: ${{ github.event.inputs.version || github.ref_name }}
       PHPSFX_PHP_VERSIONS: ${{ github.event.inputs.php_version == '8.4' && '8.4' || github.event.inputs.php_version == '8.5' && '8.5' || '8.4 8.5' }}
-      PHPSFX_PHP84_FULL_VERSION: ${{ (github.event.inputs.php_version == '8.4' && github.event.inputs.php_full_version) || github.event.inputs.php84_full_version || '8.4.27' }}
-      PHPSFX_PHP85_FULL_VERSION: ${{ (github.event.inputs.php_version == '8.5' && github.event.inputs.php_full_version) || github.event.inputs.php85_full_version || '8.5.12' }}
+      PHPSFX_PHP84_FULL_VERSION: ${{ (github.event.inputs.php_version == '8.4' && github.event.inputs.php_full_version) || github.event.inputs.php84_full_version || '8.4.29' }}
+      PHPSFX_PHP85_FULL_VERSION: ${{ (github.event.inputs.php_version == '8.5' && github.event.inputs.php_full_version) || github.event.inputs.php85_full_version || '8.5.14' }}
       PHPSFX_SWOOLE_CLI_REF: ${{ github.event.inputs.swoole_cli_ref || 'e891b2b38720c5879c9a2c7894384b9af7228de0' }}
       PHPSFX_SWOOLE_SRC_REF: ${{ github.event.inputs.swoole_src_ref || 'v6.3.3' }}
       PHPSFX_SWOOLE_CLI_PREPARE_FLAGS: ${{ github.event.inputs.prepare_flags }}

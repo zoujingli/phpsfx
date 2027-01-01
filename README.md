@@ -1,6 +1,6 @@
 # 自维护 Swoole CLI
 
-本仓库是自维护的 `swoole-cli` 发行源码和构建仓库，当前构建版本为 `v6.3.3.0`。Release 同时发布 PHP `8.4.27`、`8.5.12` 两条版本线，Swoole 均为 `6.3.3`，并保留把 PHP 入口或 Phar 追加进运行时的单文件能力。两条 PHP 版本线均包含 CVE-2026-109618、CVE-2026-109619 的安全修复；已打包的单文件应用需要使用新运行时重新打包。官方仓库只作为固定基线和实现参考；同步记录见 [docs/upstream-sync.md](docs/upstream-sync.md)。
+本仓库是自维护的 `swoole-cli` 发行源码和构建仓库，当前构建版本为 `v6.3.3.1`。Release 同时发布 PHP `8.4.29`、`8.5.14` 两条版本线，Swoole 均为 `6.3.3`，并保留把 PHP 入口或 Phar 追加进运行时的单文件能力。两条 PHP 版本线均包含 CVE-2026-109618、CVE-2026-109619 的安全修复；已打包的单文件应用需要使用新运行时重新打包。官方仓库只作为固定基线和实现参考；同步记录见 [docs/upstream-sync.md](docs/upstream-sync.md)。
 
 两条 PHP 版本线在 Linux x86_64、Linux ARM64、macOS ARM64 三个平台各提供 `mysql`、`pgsql`、`odbc` 三种线上包，以及 `sqlite-mysql-pgsql` 开发包，合计 24 个二进制。开发包在 Linux 启用 PDO ODBC 和 Swoole 协程 ODBC，在 macOS 禁用 ODBC；三个平台均保留独立 ODBC 线上包。具备 ODBC 能力的包动态依赖部署机的 unixODBC，厂商驱动、DSN、客户端依赖和凭据由部署环境提供。
 
@@ -16,7 +16,7 @@ swoole-cli + payload.php|app.phar + pack('J', payloadSize)
 
 ## Release 产物
 
-PHP 8.4.27 和 8.5.12 均覆盖 `linux-x64`、`linux-a64`、`macos-a64`。每个 PHP 版本、平台提供以下四种包：
+PHP 8.4.29 和 8.5.14 均覆盖 `linux-x64`、`linux-a64`、`macos-a64`。每个 PHP 版本、平台提供以下四种包：
 
 | 用途 | 文件名后缀 | Linux PDO 驱动 | macOS PDO 驱动 |
 |------|--------------|----------------|----------------|
@@ -86,8 +86,8 @@ GitHub Actions workflow：`.github/workflows/release.yml`。
 示例：
 
 ```bash
-git tag v6.3.3.0
-git push origin swoole-cli v6.3.3.0
+git tag v6.3.3.1
+git push origin swoole-cli v6.3.3.1
 ```
 
 默认上游源码：
@@ -97,7 +97,7 @@ https://github.com/swoole/swoole-cli.git
 https://github.com/swoole/swoole-src.git
 ```
 
-默认基线为官方 `swoole-cli v6.2.5.0` commit `e891b2b38720c5879c9a2c7894384b9af7228de0`，目标为 PHP 8.4.27 / 8.5.12 和 `swoole-src v6.3.3`。SFX 格式和裁剪机制沿用，`-U/--self-update` 随上游删除，更新运行时使用本仓库下载脚本。构建脚本会按目标版本切换基线的 `PHP-VERSION.conf`，同步 PHP 源码并校验最终二进制的精确版本。PHP 8.5 专用的 OPcache、lexbor/uri 补丁仅在 8.5 构建中应用；原睡眠函数兼容和 libiconv 下载 URL 补丁已由上游修复，删除本地重复实现。每次参考官方优化后的变更记录在 [docs/upstream-sync.md](docs/upstream-sync.md)。
+默认基线为官方 `swoole-cli v6.2.5.0` commit `e891b2b38720c5879c9a2c7894384b9af7228de0`，目标为 PHP 8.4.29 / 8.5.14 和 `swoole-src v6.3.3`。SFX 格式和裁剪机制沿用，`-U/--self-update` 随上游删除，更新运行时使用本仓库下载脚本。构建脚本会按目标版本切换基线的 `PHP-VERSION.conf`，同步 PHP 源码并校验最终二进制的精确版本。PHP 8.5 专用的 OPcache、lexbor/uri 补丁仅在 8.5 构建中应用；原睡眠函数兼容和 libiconv 下载 URL 补丁已由上游修复，删除本地重复实现。每次参考官方优化后的变更记录在 [docs/upstream-sync.md](docs/upstream-sync.md)。
 
 ## 本地 / WSL 调试
 
@@ -110,13 +110,13 @@ PHPSFX_PLATFORM=linux-x64 \
 PHPSFX_PROFILE_FILE=scripts/profiles/hyperfadmin-odbc.env \
 PHPSFX_DB_VARIANT=odbc \
 PHPSFX_PHP_VERSION=8.5 \
-PHPSFX_PHP_FULL_VERSION=8.5.12 \
+PHPSFX_PHP_FULL_VERSION=8.5.14 \
 PHPSFX_SWOOLE_CLI_REF=e891b2b38720c5879c9a2c7894384b9af7228de0 \
 PHPSFX_SWOOLE_SRC_REF=v6.3.3 \
   bash scripts/build-swoole-cli.sh
 ```
 
-构建完成后输出到 `dist/`。本地单次构建默认 PHP 8.5.12；设置 `PHPSFX_PHP_VERSION=8.4` 即使用 8.4.27，手动设置 `PHPSFX_PHP_FULL_VERSION` 时必须与版本线一致。例如：
+构建完成后输出到 `dist/`。本地单次构建默认 PHP 8.5.14；设置 `PHPSFX_PHP_VERSION=8.4` 即使用 8.4.29，手动设置 `PHPSFX_PHP_FULL_VERSION` 时必须与版本线一致。例如：
 
 ```bash
 PHPSFX_PHP_VERSION=8.4 PHPSFX_DB_VARIANT=mysql \
@@ -139,7 +139,7 @@ PHPSFX_DB_VARIANT=sqlite-mysql-pgsql \
   bash scripts/build-swoole-cli.sh macos-a64
 ```
 
-如果本地已经安装了 PHP 8.4.27 或 8.5.12 / Swoole 6.3.3 CLI，可以先导入为标准命名产物，通过 `PHPSFX_PHP_VERSION` 选择相应版本线，用于快速验证下游打包链路。额外的非数据库扩展可在本地调试时允许，但 PDO 驱动仍必须与所选组合完全一致；正式发布仍应使用源码构建的 slim 产物：
+如果本地已经安装了 PHP 8.4.29 或 8.5.14 / Swoole 6.3.3 CLI，可以先导入为标准命名产物，通过 `PHPSFX_PHP_VERSION` 选择相应版本线，用于快速验证下游打包链路。额外的非数据库扩展可在本地调试时允许，但 PDO 驱动仍必须与所选组合完全一致；正式发布仍应使用源码构建的 slim 产物：
 
 ```bash
 PHPSFX_ALLOW_EXTRA_EXTENSIONS=1 \
@@ -257,7 +257,7 @@ PHPSFX_DB_VARIANT=mysql \
 
 ```bash
 PHPSFX_EXPECTED_PHP_PREFIX=8.5. \
-PHPSFX_EXPECTED_PHP_VERSION=8.5.12 \
+PHPSFX_EXPECTED_PHP_VERSION=8.5.14 \
 PHPSFX_EXPECTED_SWOOLE_VERSION=6.3.3 \
 PHPSFX_EXPECT_SWOOLE_ODBC=1 \
 PHPSFX_REQUIRED_PDO_DRIVERS=sqlite,mysql,pgsql,odbc \
@@ -288,7 +288,7 @@ bash scripts/download-release-asset.sh linux-x64-pgsql-sqlite v6.2.3.1 /tmp/swoo
 下载不同组合或 ODBC 产物：
 
 ```bash
-bash scripts/download-release-asset.sh linux-x64-mysql v6.3.3.0 /tmp/swoole-cli-mysql
+bash scripts/download-release-asset.sh linux-x64-mysql v6.3.3.1 /tmp/swoole-cli-mysql
 bash scripts/download-release-asset.sh linux-a64-pgsql latest /tmp/swoole-cli-pgsql
 bash scripts/download-release-asset.sh linux-x64-odbc latest /tmp/swoole-cli-odbc
 bash scripts/download-release-asset.sh macos-a64-sqlite-mysql-pgsql latest /tmp/swoole-cli-dev

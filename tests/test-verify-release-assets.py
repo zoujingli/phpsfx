@@ -22,7 +22,10 @@ class ReleaseAssetTests(unittest.TestCase):
         dist = Path(directory)
         items = []
         checksums = []
-        full_versions = {"8.4": "8.4.27", "8.5": "8.5.9" if version == "v6.2.3.2" else "8.5.12"}
+        if version.startswith(("v6.2.3", "v6.2.4", "v6.2.5")) or version in ("v6.3.1.0", "v6.3.2.0", "v6.3.3.0"):
+            full_versions = {"8.4": "8.4.27", "8.5": "8.5.9" if version == "v6.2.3.2" else "8.5.12"}
+        else:
+            full_versions = {"8.4": "8.4.29", "8.5": "8.5.14"}
         compact = version not in ("v6.2.3.2", "v6.2.3.3")
         platforms = ("linux-x64", "linux-a64", "macos-a64") if compact else verify.PLATFORMS
         packages = [(database + ("-odbc" if odbc else ""), database, odbc)
@@ -32,7 +35,7 @@ class ReleaseAssetTests(unittest.TestCase):
                         ("odbc", "odbc", True), ("sqlite-mysql-pgsql-odbc", "sqlite-mysql-pgsql", True)]
         if compact and version != "v6.2.3.4":
             packages[-1] = ("sqlite-mysql-pgsql", "sqlite-mysql-pgsql", True)
-        if version in ("v6.3.1.0", "v6.3.2.0", "v6.3.3.0"):
+        if version in ("v6.3.1.0", "v6.3.2.0", "v6.3.3.0", "v6.3.3.1"):
             platforms += ("windows-x64",)
         for php in php_versions:
             full = full_versions[php]
@@ -141,18 +144,18 @@ class ReleaseAssetTests(unittest.TestCase):
                     verify.expected_assets(dist, "v6.2.3.6")
 
     def test_updated_swoole_and_legacy_release_versions_validate(self):
-        for version in ("v6.2.3.6", "v6.2.4.0", "v6.2.5.0", "v6.2.5.1", "v6.3.1.0", "v6.3.2.0", "v6.3.3.0"):
+        for version in ("v6.2.3.6", "v6.2.4.0", "v6.2.5.0", "v6.2.5.1", "v6.3.1.0", "v6.3.2.0", "v6.3.3.0", "v6.3.3.1"):
             with self.subTest(version=version), tempfile.TemporaryDirectory() as directory:
                 dist, _ = self.make_dist(directory, version=version)
                 self.assertEqual(
                     len(verify.expected_assets(dist, version)),
-                    28 if version in ("v6.3.1.0", "v6.3.2.0", "v6.3.3.0") else 26,
+                    28 if version in ("v6.3.1.0", "v6.3.2.0", "v6.3.3.0", "v6.3.3.1") else 26,
                 )
                 result = subprocess.run(["python3", str(SCRIPT), "--local", version, str(dist)],
                                         capture_output=True, text=True)
                 self.assertEqual(result.returncode, 0, result.stderr)
                 self.assertIn(
-                    f"Verified {26 if version in ('v6.3.1.0', 'v6.3.2.0', 'v6.3.3.0') else 24} local binaries",
+                    f"Verified {26 if version in ('v6.3.1.0', 'v6.3.2.0', 'v6.3.3.0', 'v6.3.3.1') else 24} local binaries",
                     result.stdout,
                 )
 

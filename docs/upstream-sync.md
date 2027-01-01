@@ -2,6 +2,19 @@
 
 本仓库把官方 `swoole-cli` 当作构建基线，而不是把发布流程绑定到官方 CLI 标签。所有 PHP 版本适配、扩展选择、builder 覆盖、ODBC 修补和发行元数据都在当前仓库审计。
 
+## v6.3.3.1 同步 PHP 8.4.29 与 8.5.14
+
+PHP 官方在 2026-12-17 发布 PHP 8.4.29 与 8.5.14 安全补丁版本，继续使用 Swoole [v6.3.3](https://github.com/swoole/swoole-src/releases/tag/v6.3.3)，源码 commit `8c4f6ce25a7c853f6f2e6a4b97b5baff56f127bd` 不变。构建默认、workflow 输入、Profile、导入元数据和发行校验均切换到新 PHP patch 版本。
+
+Windows 构建使用 PHP 官方 source ZIP，并在构建脚本中固定校验值：
+
+| 输入 | 官方下载 | SHA-256 |
+| --- | --- | --- |
+| PHP 8.4.29 | [`php-8.4.29-src.zip`](https://downloads.php.net/~windows/releases/archives/php-8.4.29-src.zip) | `7a7275c585699bd39ec675af7dda0f00edcc6a71f777ba21a69825186158c974` |
+| PHP 8.5.14 | [`php-8.5.14-src.zip`](https://downloads.php.net/~windows/releases/archives/php-8.5.14-src.zip) | `5a742d5e97a49b2f8bf72c89583c283cc13dcb86f2a0ce42a716501cea82dd2d` |
+
+此次同步不切换 PHP 8.6，原因是 Swoole 官方支持矩阵当前只列出 v6.3.x 支持 PHP 8.2–8.5。新发布版本采用 `v6.3.3.1`，保留 `v6.3.3.0` 及其资产不变。完整 Actions 和正式 Release 结果在推送后补录。
+
 ## v6.2.3.0 基线
 
 | 输入 | 固定值 | 用途 |
@@ -115,7 +128,7 @@ Swoole 6.3.2 的 Windows `config.w32` 改为同时检测 `libzstd_a.lib;libzstd.
 
 ## 当前本地适配
 
-1. `scripts/build-swoole-cli.sh` 按 `PHPSFX_PHP_VERSION` 将基线的 `sapi/PHP-VERSION.conf` 切换为 `8.4.27` 或 `8.5.12`，调用基线的 `sync-source-code.php`，并确认 `main/php_version.h` 报告精确版本。同一版本线的 patch 更新也必须同步，不能只比较 `8.4` / `8.5` 前缀。
+1. `scripts/build-swoole-cli.sh` 按 `PHPSFX_PHP_VERSION` 将基线的 `sapi/PHP-VERSION.conf` 切换为 `8.4.29` 或 `8.5.14`，调用基线的 `sync-source-code.php`，并确认 `main/php_version.h` 报告精确版本。同一版本线的 patch 更新也必须同步，不能只比较 `8.4` / `8.5` 前缀。
 2. PHP 同步后，仅对选中的 PDO 驱动从对应 PHP release 源码补入 `ext/pdo_sqlite` 和/或 `ext/pdo_pgsql`。上游同步脚本没有把 `pdo_pgsql` 列入固定扩展清单，因此该步骤由本仓库显式维护。
 3. 构建阶段按组合写入本仓库的 `pdo_sqlite` 和/或 `pdo_pgsql` builder。`pdo_pgsql` 依赖本地精简的 `sapi/src/builder/library/pgsql.php` 生成 `libpq`，通过 `LIBPQ_CFLAGS` / `LIBPQ_LIBS` 配置 PHP 的 `--with-pdo-pgsql`。
 4. Profile 根据数据库组合选择 `pdo_mysql`、`pdo_pgsql`、`pdo_sqlite`，不启用 `mysqli`、原生 `pgsql`、`SQLite3` 或 Swoole SQLite hook。

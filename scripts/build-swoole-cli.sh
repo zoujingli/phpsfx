@@ -17,8 +17,8 @@ fi
 PLATFORM=${1:-${PHPSFX_PLATFORM:-}}
 PHP_VERSION=${PHPSFX_PHP_VERSION:-8.5}
 case "${PHP_VERSION}" in
-  8.4) PHP_FULL_VERSION=${PHPSFX_PHP_FULL_VERSION:-8.4.27} ;;
-  8.5) PHP_FULL_VERSION=${PHPSFX_PHP_FULL_VERSION:-8.5.12} ;;
+  8.4) PHP_FULL_VERSION=${PHPSFX_PHP_FULL_VERSION:-8.4.29} ;;
+  8.5) PHP_FULL_VERSION=${PHPSFX_PHP_FULL_VERSION:-8.5.14} ;;
   *) echo "Unsupported PHPSFX_PHP_VERSION: ${PHP_VERSION}" >&2; exit 2 ;;
 esac
 SWOOLE_CLI_REPO=${PHPSFX_SWOOLE_CLI_REPO:-https://github.com/swoole/swoole-cli.git}
@@ -62,7 +62,7 @@ Platforms:
 
 Important environment variables:
   PHPSFX_PHP_VERSION                 PHP version line: 8.4 or 8.5, default: 8.5
-  PHPSFX_PHP_FULL_VERSION            Exact PHP release source/runtime version, defaults: 8.4.27 / 8.5.12
+  PHPSFX_PHP_FULL_VERSION            Exact PHP release source/runtime version, defaults: 8.4.29 / 8.5.14
   PHPSFX_SWOOLE_CLI_REPO             Swoole CLI git repository, default: https://github.com/swoole/swoole-cli.git
   PHPSFX_SWOOLE_CLI_REF              Swoole CLI baseline commit, default: e891b2b38720c5879c9a2c7894384b9af7228de0
   PHPSFX_SWOOLE_SRC_REF              swoole-src tag, branch, or commit, default: v6.3.3
@@ -1220,7 +1220,7 @@ cat > "${DIST_DIR}/${METADATA_ASSET}" <<META
   "metadata_asset": "build-meta.json",
   "profile": "${PROFILE_NAME}",
   "database_variant": "${DB_VARIANT}",
-  "cli_version": "${PHPSFX_RELEASE_VERSION:-v6.3.3.0}",
+  "cli_version": "${PHPSFX_RELEASE_VERSION:-v6.3.3.1}",
   "php_version": "${PHP_VERSION}",
   "php_full_version": "${PHP_FULL_VERSION}",
   "swoole_version": "${SWOOLE_VERSION}",

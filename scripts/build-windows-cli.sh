@@ -17,8 +17,8 @@ swoole_commit=8c4f6ce25a7c853f6f2e6a4b97b5baff56f127bd
 [[ "$(git -C "$cli_source" rev-parse HEAD)" == "$PHPSFX_SWOOLE_CLI_REF" ]]
 [[ "$PHPSFX_SWOOLE_SRC_REF" == v6.3.3 ]]
 case "$PHPSFX_PHP_FULL_VERSION" in
-  8.4.27) php_sha=9d391e09d620dcbb9ef57bb91a3741d4888209cef8456403b82c62deb2e2481a ;;
-  8.5.12) php_sha=73daa6bb7af0c13aea888876fc44c6222afecc37d3e566d2302b33cf62b542b9 ;;
+  8.4.29) php_sha=7a7275c585699bd39ec675af7dda0f00edcc6a71f777ba21a69825186158c974 ;;
+  8.5.14) php_sha=5a742d5e97a49b2f8bf72c89583c283cc13dcb86f2a0ce42a716501cea82dd2d ;;
   *) echo "Unpinned Windows PHP release: $PHPSFX_PHP_FULL_VERSION" >&2; exit 2 ;;
 esac
 php_zip="php-$PHPSFX_PHP_FULL_VERSION-src.zip"
