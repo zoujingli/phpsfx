@@ -13,7 +13,7 @@ Windows 构建使用 PHP 官方 source ZIP，并在构建脚本中固定校验�
 | PHP 8.4.29 | [`php-8.4.29-src.zip`](https://downloads.php.net/~windows/releases/archives/php-8.4.29-src.zip) | `7a7275c585699bd39ec675af7dda0f00edcc6a71f777ba21a69825186158c974` |
 | PHP 8.5.14 | [`php-8.5.14-src.zip`](https://downloads.php.net/~windows/releases/archives/php-8.5.14-src.zip) | `5a742d5e97a49b2f8bf72c89583c283cc13dcb86f2a0ce42a716501cea82dd2d` |
 
-此次同步不切换 PHP 8.6，原因是 Swoole 官方支持矩阵当前只列出 v6.3.x 支持 PHP 8.2–8.5。新发布版本采用 `v6.3.3.1` 与 `micro-v6.3.3.1`，保留 `v6.3.3.0` 及其资产不变。两个分支的完整 Actions 和正式 Release 结果在推送后补录。
+此次同步不切换 PHP 8.6，原因是 Swoole 官方支持矩阵当前只列出 v6.3.x 支持 PHP 8.2–8.5。新发布版本采用 `v6.3.3.1` 与 `micro-v6.3.3.1`，保留 `v6.3.3.0` 及其资产不变。完整 Actions 运行 [53113912412](https://github.com/zoujingli/phpsfx/actions/runs/53113912412) 和修复提交后的运行 [53119750254](https://github.com/zoujingli/phpsfx/actions/runs/53119750254) 均为 21/21 成功。正式 [Release micro-v6.3.3.1](https://github.com/zoujingli/phpsfx/releases/tag/micro-v6.3.3.1) 已公开，22 个资产包含 20 个运行时和两个清单，资产摘要、`SHA256SUMS` 与 20 个二进制的匿名下载探针均通过。发布使用首次成功运行的合并 artifact，修复提交后的运行用于复核历史版本校验隔离。
 
 ## v6.2.3.0 基线
 
