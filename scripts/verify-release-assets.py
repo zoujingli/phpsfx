@@ -35,6 +35,12 @@ def default_php_full_versions(version: str) -> dict[str, str]:
     return {"8.4": "8.4.29", "8.5": "8.5.14"}
 
 
+def is_historical_release(version: str) -> bool:
+    return version.startswith(("v6.2.3", "v6.2.4", "v6.2.5")) or version in (
+        "v6.3.1.0", "v6.3.2.0", "v6.3.3.0",
+    )
+
+
 def sha256(path: Path) -> str:
     digest = hashlib.sha256()
     with path.open("rb") as stream:
@@ -70,10 +76,14 @@ def expected_assets(dist: Path, version: str, php_versions: tuple[str, ...] | No
     assert summary["cli_versions"] == [version]
     assert summary["database_variants"] == sorted({p[1] for p in packages})
     default_versions = default_php_full_versions(version)
-    full_versions = {
-        "8.4": os.getenv("PHPSFX_PHP84_FULL_VERSION") or default_versions["8.4"],
-        "8.5": os.getenv("PHPSFX_PHP85_FULL_VERSION") or default_versions["8.5"],
-    }
+    if is_historical_release(version):
+        # Current workflow defaults must not alter validation of archived releases.
+        full_versions = default_versions
+    else:
+        full_versions = {
+            "8.4": os.getenv("PHPSFX_PHP84_FULL_VERSION") or default_versions["8.4"],
+            "8.5": os.getenv("PHPSFX_PHP85_FULL_VERSION") or default_versions["8.5"],
+        }
     # v6.2.3.2 predates the dual-PHP security rebuild and keeps its original inputs.
     if version == "v6.2.3.2":
         full_versions["8.5"] = "8.5.9"
